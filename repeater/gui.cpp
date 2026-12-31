@@ -59,7 +59,7 @@ int unix_main(int, char*[]);
 static DWORD WINAPI ThreadFunc(LPVOID);
 static LRESULT CALLBACK wndProc(HWND, UINT, WPARAM, LPARAM);
 
-static int win_main(HINSTANCE, HINSTANCE, LPSTR, int);
+static int win_main(HINSTANCE, HINSTANCE, LPCSTR, int);
 static void save_file(HWND);
 static LRESULT CALLBACK settings_proc(HWND, UINT, WPARAM, LPARAM);
 static LRESULT CALLBACK about_proc(HWND, UINT, WPARAM, LPARAM);
@@ -189,7 +189,7 @@ int WINAPI WinMain(const HINSTANCE hInstance, const HINSTANCE hPrevInstance, con
 }
 
 
-static int win_main(HINSTANCE hInstance, [[maybe_unused]] const HINSTANCE hPrevInstance, [[maybe_unused]] const LPSTR lpszCmdLine, [[maybe_unused]] const int nCmdShow)
+static int win_main(HINSTANCE hInstance, [[maybe_unused]] const HINSTANCE hPrevInstance, [[maybe_unused]] LPCSTR lpszCmdLine, [[maybe_unused]] const int nCmdShow)
 {
 
     ::InitializeCriticalSection(&cs);
@@ -739,7 +739,7 @@ static void set_visible(const int i)
 
 static int start_service(void)
 {
-    SERVICE_TABLE_ENTRY serviceTable[] = { { "repeater_service", service_main }, { nullptr, nullptr } };
+    SERVICE_TABLE_ENTRY serviceTable[] = { { const_cast<LPSTR>("repeater_service"), service_main }, { nullptr, nullptr } };
 
     if (!::StartServiceCtrlDispatcher(serviceTable))
     {

@@ -35,12 +35,12 @@ public:
     // Create an MRU and initialise it from the key.
     // Key created if not existant.
 
-    explicit MRU(LPTSTR keyname, unsigned int maxnum = 8U);
+    explicit MRU(LPCTSTR keyname, unsigned int maxnum = 8U);
 
     // Add the item specified at the front of the list
     // Move it there if not already. If this makes the
     // list longer than the maximum, older ones are deleted.
-    void AddItem(LPTSTR txt);
+    void AddItem(LPCTSTR txt);
 
     // How many items are on the list?
     int NumItems();
@@ -50,16 +50,16 @@ public:
     int GetItem(int index, LPTSTR buf, int buflen);
 
     // Remove the specified item if it exists.
-    void RemoveItem(LPTSTR txt);
+    void RemoveItem(LPCTSTR txt);
 
     // Remove the item with the given index.
     // If this is greater than NumItems()-1 it will be ignored.
     void RemoveItem(int index);
-    void SetPos(LPTSTR txt, int x, int y, int w, int h);
-    int Get_x(LPTSTR txt);
-    int Get_y(LPTSTR txt);
-    int Get_w(LPTSTR txt);
-    int Get_h(LPTSTR txt);
+    void SetPos(LPCTSTR txt, int x, int y, int w, int h);
+    int Get_x(LPCTSTR txt);
+    int Get_y(LPCTSTR txt);
+    int Get_w(LPCTSTR txt);
+    int Get_h(LPCTSTR txt);
 
     virtual ~MRU();
 

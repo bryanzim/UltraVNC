@@ -213,7 +213,7 @@ void fatal(const char* const fmt, ...)
     //exit (EXIT_FAILURE);
 }
 
-void report_bytes(char* const prefix, char* buf, int len)
+void report_bytes(const char* const prefix, char* buf, int len)
 {
     debug("%s", prefix);
     while (0 < len)

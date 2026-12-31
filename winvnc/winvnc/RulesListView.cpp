@@ -62,19 +62,19 @@ void RulesListView::init(const HWND hListViewIn)
                     switch (token[0U])
                     {
                     case '-':
-                        lvItem.pszText = "Refuse"; // Item text
+                        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
                         ListView_InsertItem(hListViewIn, &lvItem);
                         break;
                     case '+':
-                        lvItem.pszText = "Allow"; // Item text
+                        lvItem.pszText = const_cast<LPSTR>("Allow"); // Item text
                         ListView_InsertItem(hListViewIn, &lvItem);
                         break;
                     case '?':
-                        lvItem.pszText = "Query"; // Item text
+                        lvItem.pszText = const_cast<LPSTR>("Query"); // Item text
                         ListView_InsertItem(hListViewIn, &lvItem);
                         break;
                     default:
-                        lvItem.pszText = "Refuse"; // Item text
+                        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
                         ListView_InsertItem(hListViewIn, &lvItem);
                     }
                 }
@@ -99,19 +99,19 @@ void RulesListView::addItem(char* const caption)
     switch (caption[0U])
     {
     case '-':
-        lvItem.pszText = "Refuse"; // Item text
+        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
         ListView_InsertItem(hListView, &lvItem);
         break;
     case '+':
-        lvItem.pszText = "Allow"; // Item text
+        lvItem.pszText = const_cast<LPSTR>("Allow"); // Item text
         ListView_InsertItem(hListView, &lvItem);
         break;
     case '?':
-        lvItem.pszText = "Query"; // Item text
+        lvItem.pszText = const_cast<LPSTR>("Query"); // Item text
         ListView_InsertItem(hListView, &lvItem);
         break;
     default:
-        lvItem.pszText = "Refuse"; // Item text
+        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
         ListView_InsertItem(hListView, &lvItem);
     }
     std::array<char, 1024U> restOfString;
@@ -130,20 +130,20 @@ void RulesListView::updateItem(const int indexIn, char* const caption)
     switch (caption[0U])
     {
     case '-':
-        lvItem.pszText = "Refuse"; // Item text
-        ListView_SetItemText(hListView, indexIn, 0, "Refuse")
+        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
+        ListView_SetItemText(hListView, indexIn, 0, const_cast<char*>("Refuse"))
         break;
     case '+':
-        lvItem.pszText = "Allow"; // Item text
-        ListView_SetItemText(hListView, indexIn, 0, "Allow")
+        lvItem.pszText = const_cast<LPSTR>("Allow"); // Item text
+        ListView_SetItemText(hListView, indexIn, 0, const_cast<char*>("Allow"))
         break;
     case '?':
-        lvItem.pszText = "Query"; // Item text
-        ListView_SetItemText(hListView, indexIn, 0, "Query")
+        lvItem.pszText = const_cast<LPSTR>("Query"); // Item text
+        ListView_SetItemText(hListView, indexIn, 0, const_cast<char*>("Query"))
         break;
     default:
-        lvItem.pszText = "Refuse"; // Item text
-        ListView_SetItemText(hListView, indexIn, 0, "Refuse")
+        lvItem.pszText = const_cast<LPSTR>("Refuse"); // Item text
+        ListView_SetItemText(hListView, indexIn, 0, const_cast<char*>("Refuse"))
     }
     std::array<char, 1024U> restOfString;
     ::strcpy_s(restOfString.data(), restOfString.size(), caption + 1);

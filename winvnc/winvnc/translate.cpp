@@ -131,7 +131,7 @@ HDC GetDcMirror()
     typedef BOOL(WINAPI * pEnumDisplayDevices)(PVOID, DWORD, PVOID, DWORD);
     HDC m_hrootdc = nullptr;
     pEnumDisplayDevices pd = nullptr;
-    LPSTR driverName = "mv video hook driver2";
+    LPCSTR driverName = "mv video hook driver2";
     BOOL DriverFound;
     DEVMODE devmode;
     ::FillMemory(&devmode, sizeof(DEVMODE), 0);

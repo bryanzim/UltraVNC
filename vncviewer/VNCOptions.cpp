@@ -507,7 +507,7 @@ VNCOptions& VNCOptions::operator=(VNCOptions& s)
 
 VNCOptions::~VNCOptions() {}
 
-static void ArgError(const LPTSTR msg) { yesUVNCMessageBox(m_hInstResDLL, nullptr, msg, sz_D1.data(), MB_ICONSTOP); }
+static void ArgError(LPCTSTR msg) { yesUVNCMessageBox(m_hInstResDLL, nullptr, msg, sz_D1.data(), MB_ICONSTOP); }
 
 // Greatest common denominator, by Euclid
 int gcd(const int a, const int b)
@@ -1628,7 +1628,7 @@ void VNCOptions::LoadOptions(const wchar_t* const fname)
 void VNCOptions::ShowUsage(const LPTSTR info)
 {
     std::array<TCHAR, 2048U> msg;
-    TCHAR* tmpinf = _T("");
+    LPCTSTR tmpinf = _T("");
     if (info != nullptr)
     {
         tmpinf = info;

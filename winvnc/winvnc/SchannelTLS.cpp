@@ -459,7 +459,7 @@ bool SchannelTLS::ServerHandshake(VSocket* const sock)
     newCred.pTlsParameters = &tlsParams;
     tlsParams.grbitDisabledProtocols = SP_PROT_SSL2_SERVER | SP_PROT_SSL3_SERVER | SP_PROT_TLS1_0_SERVER | SP_PROT_TLS1_1_SERVER;
 
-    ss = ::AcquireCredentialsHandleW(nullptr, UNISP_NAME_W, SECPKG_CRED_INBOUND, nullptr, &newCred, nullptr, nullptr, &m_credHandle,
+    ss = ::AcquireCredentialsHandleW(nullptr, const_cast<LPWSTR>(UNISP_NAME_W), SECPKG_CRED_INBOUND, nullptr, &newCred, nullptr, nullptr, &m_credHandle,
                                    &tsExpiry);
 
     if (ss == SEC_E_OK)
@@ -485,7 +485,7 @@ bool SchannelTLS::ServerHandshake(VSocket* const sock)
         sc.dwFlags = SCH_CRED_NO_SYSTEM_MAPPER | SCH_USE_STRONG_CRYPTO;
         sc.dwMinimumCipherStrength = 128;
 
-        ss = ::AcquireCredentialsHandleW(nullptr, UNISP_NAME_W, SECPKG_CRED_INBOUND, nullptr, &sc, nullptr, nullptr, &m_credHandle,
+        ss = ::AcquireCredentialsHandleW(nullptr, const_cast<LPWSTR>(UNISP_NAME_W), SECPKG_CRED_INBOUND, nullptr, &sc, nullptr, nullptr, &m_credHandle,
                                        &tsExpiry);
 
         if (ss != SEC_E_OK)

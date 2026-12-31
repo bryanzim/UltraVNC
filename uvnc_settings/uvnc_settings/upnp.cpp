@@ -36,7 +36,7 @@
 
 
 UPnP::UPnP() {}
-void UPnP::Set_UPnP(char* const theIPAddress, char* const theProtocol, char* const theDescription, const short thePort)
+void UPnP::Set_UPnP(const char* const theIPAddress, const char* const theProtocol, const char* const theDescription, const short thePort)
 {
     // need some messy string conversions in here
     // to convert STL::string to BSTR type strings

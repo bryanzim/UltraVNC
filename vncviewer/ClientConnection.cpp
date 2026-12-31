@@ -1042,7 +1042,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
             { 13, ID_BUTTON_TEXTCHAT, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 13 },
             { 14, ID_BUTTON_TYPECLIP, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 14 },
         };
-        static wchar_t* szTips[15U] = {
+        static const wchar_t* szTips[15U] = {
             sz_L2.data(),  sz_L3.data(),  sz_L4.data(),  sz_L5.data(),  sz_L6.data(),
             sz_L7.data(),  sz_L8.data(),  sz_L9.data(),  sz_L10.data(), sz_L11.data(),
             sz_L12.data(), sz_L13.data(), sz_L14.data(), sz_L15.data(), L"Type clipboard as keystrokes (Ctrl+Alt+Shift+V)",
@@ -1173,7 +1173,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.lpszText = const_cast<LPTSTR>(szTips[id++]);
                 ti.rect.left = static_cast<LONG>(col * buttonWidth);
                 ti.rect.top = static_cast<LONG>(row * buttonHeight);
                 ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);
@@ -1207,7 +1207,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
             { 8, ID_BUTTON_DBUTTON, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 8 },
             { 14, ID_BUTTON_TYPECLIP, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 9 },
         };
-        static wchar_t* szTips[10U] = {
+        static const wchar_t* szTips[10U] = {
             sz_L2.data(), sz_L3.data(), sz_L4.data(), sz_L5.data(), sz_L6.data(), sz_L7.data(), sz_L8.data(), sz_L9.data(), sz_L10.data(), L"Type clipboard as keystrokes (Ctrl+Alt+Shift+V)",
         };
         int stdidx;
@@ -1271,7 +1271,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.lpszText = const_cast<LPTSTR>(szTips[id++]);
                 ti.rect.left = static_cast<LONG>(col * buttonWidth);
                 ti.rect.top = static_cast<LONG>(row * buttonHeight);
                 ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);
@@ -12655,7 +12655,7 @@ BOOL CALLBACK DialogProc(const HWND hWnd, const UINT Message, const WPARAM wPara
         std::memset(&LvCol, 0, sizeof(LvCol));                    // Reset Coluom
         LvCol.mask = LVCF_TEXT | LVCF_WIDTH | LVCF_SUBITEM;       // Type of mask
         LvCol.cx = 0x100;                                         // width between each coloum
-        LvCol.pszText = L"Select Helpdesk to connect to ......."; // First Header
+        LvCol.pszText = const_cast<LPWSTR>(L"Select Helpdesk to connect to ......."); // First Header
                                                                   // 				LvCol.cx=0x60;
 
         // Inserting Couloms as much as we want
@@ -12669,7 +12669,7 @@ BOOL CALLBACK DialogProc(const HWND hWnd, const UINT Message, const WPARAM wPara
 
         LvItem.iItem = 0;           // choose item
         LvItem.iSubItem = 0;        // Put in first coluom
-        LvItem.pszText = L"Item 0"; // Text to display (can be from a char variable) (Items)
+        LvItem.pszText = const_cast<LPWSTR>(L"Item 0"); // Text to display (can be from a char variable) (Items)
 
         int iItem{ 0 };
         CARD8 nr_lines;

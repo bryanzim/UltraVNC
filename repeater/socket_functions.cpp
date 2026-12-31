@@ -369,6 +369,10 @@ DWORD WINAPI do_repeater(const LPVOID lpParam)
     int f_remote;                 /* read remote input more? */
     /** other variables **/
     int nfds, len;
+    DWORD start{ 0U };
+    DWORD stop{ 0U };
+    int measure_counter{ 0 };
+    long temp_bytes{ 0 };
     /* Windows fd_set is a count plus an array of SOCKET handles, not a
        bitmap: FD_ALLOC's (nfds+7)/8 sizing under-allocates and FD_SET
        overflows it.  Stack fd_sets are correctly sized and need no free. */
@@ -469,11 +473,6 @@ DWORD WINAPI do_repeater(const LPVOID lpParam)
     nfds = static_cast<int>(((local_in < remote) ? remote : local_in) + 1);
     f_local = 1;  /* yes, read from local */
     f_remote = 1; /* yes, read from remote */
-    DWORD start{ 0U };
-    DWORD stop{ 0U };
-    int measure_counter{ 0 };
-    long temp_bytes{ 0 };
-
     while (f_local || f_remote)
     {
         if (measure_counter == 0)

@@ -739,7 +739,7 @@ bool SettingsManager::isAdminPasswordSet()
     return true;
 }
 
-void SettingsManager::setAdminPasswordHash(char* const passwordLocal)
+void SettingsManager::setAdminPasswordHash(const char* const passwordLocal)
 {
     if (std::strlen(passwordLocal) == 0)
     {

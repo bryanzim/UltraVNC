@@ -103,7 +103,7 @@ BOOL CUGP(char* const userin, char* const password, char* const machine, char* c
             delete[] myPath;
             return result;
         }
-        hr = pObject->Get(L"defaultNamingContext", &var);
+        hr = pObject->Get(const_cast<BSTR>(L"defaultNamingContext"), &var);
 
         if (SUCCEEDED(hr))
         {
@@ -265,7 +265,7 @@ HRESULT FindUserByName(IDirectorySearch* const pSearchBase, const LPOLESTR szFin
     }
     // Set attributes to return
     CONST DWORD dwAttrNameSize{ 1U };
-    LPOLESTR pszAttribute[dwAttrNameSize] = { L"ADsPath" };
+    LPOLESTR pszAttribute[dwAttrNameSize] = { const_cast<LPOLESTR>(L"ADsPath") };
 
     // Execute the search
     hr = pSearchBase->ExecuteSearch(pszSearchFilter, pszAttribute, dwAttrNameSize, &hSearch);
@@ -347,7 +347,7 @@ HRESULT FindGroup(IDirectorySearch* const pSearchBase, const LPOLESTR szFindUser
     }
     // Set attributes to return
     CONST DWORD dwAttrNameSize{ 1U };
-    LPOLESTR pszAttribute[dwAttrNameSize] = { L"ADsPath" };
+    LPOLESTR pszAttribute[dwAttrNameSize] = { const_cast<LPOLESTR>(L"ADsPath") };
 
     // Execute the search
     hr = pSearchBase->ExecuteSearch(pszSearchFilter, pszAttribute, dwAttrNameSize, &hSearch);
@@ -620,7 +620,7 @@ HRESULT GetObjectGuid(IDirectoryObject* const pDO, BSTR& bsGuid)
 
     GUID* pObjectGUID = nullptr;
     PADS_ATTR_INFO pAttributeEntries;
-    LPWSTR pAttributeName = L"objectGUID"; // Get the GUID for the object.
+    LPWSTR pAttributeName = const_cast<LPWSTR>(L"objectGUID"); // Get the GUID for the object.
     DWORD dwAttributesReturned{ 0U };
     HRESULT hr;
 

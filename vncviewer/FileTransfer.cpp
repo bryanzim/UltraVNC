@@ -1277,7 +1277,7 @@ void FileTransfer::AddFileToFileList(const HWND hWndIn, const int nListId, WIN32
         SubW.mask = LVIF_TEXT;
         SubW.iItem = nItem;
         SubW.iSubItem = 1;
-        SubW.pszText = L"Folder";
+        SubW.pszText = const_cast<LPWSTR>(L"Folder");
         ::SendMessageW(hWndList, LVM_SETITEMW, 0, reinterpret_cast<LPARAM>(&SubW));
 
         // For remote items: server sets dwReserved0=rfbFD_INACCESSIBLE when subfolder can't be read
@@ -1658,6 +1658,9 @@ void FileTransfer::PopulateLocalListBox(const HWND hWndIn, const LPSTR szPath)
     std::array<char, MAX_PATH> ofDirT;
     std::array<WCHAR, MAX_PATH * 4> ofDirW{ 0 };             // Unicode search path - avoids ANSI round-trip corruption
     std::array<WCHAR, MAX_PATH * 4> szSavedParentPathW{ 0 }; // Unicode parent path for error recovery
+    std::array<char, MAX_PATH> szSavedParentPath{ 0 };
+    bool bDirectPath{ false };
+    int nIndex = 0;
     int nSelected = -1;
     int nCount{ 0 };
     int nFileCount{ 0 };
@@ -1831,8 +1834,7 @@ void FileTransfer::PopulateLocalListBox(const HWND hWndIn, const LPSTR szPath)
     }
 
     // Build Unicode search path directly from IDC_CURR_LOCAL
-    std::array<char, MAX_PATH> szSavedParentPath{ 0 };
-    bool bDirectPath{ false };
+    bDirectPath = false;
     if ((nSelected == nCount) || (lstrlenA(ofDirT.data()) == 0))
     {
         std::array<WCHAR, MAX_PATH * 4> _wb;
@@ -1862,7 +1864,7 @@ void FileTransfer::PopulateLocalListBox(const HWND hWndIn, const LPSTR szPath)
     }
 
     // Select the good drive in the drives combo box (the first time only)
-    int nIndex = static_cast<int>(::SendDlgItemMessage(hWndIn, IDC_LOCAL_DRIVECB, CB_GETCURSEL, 0, 0L));
+    nIndex = static_cast<int>(::SendDlgItemMessage(hWndIn, IDC_LOCAL_DRIVECB, CB_GETCURSEL, 0, 0L));
     if (nIndex == LB_ERR)
     {
         std::array<char, 5U> szDrive;
@@ -2003,6 +2005,9 @@ void FileTransfer::RequestRemoteDirectoryContent(const HWND hWndIn, const LPCWST
     std::array<WCHAR, MAX_PATH * 4> ofDirW;  // Unicode folder name (raw, no brackets)
     std::array<WCHAR, MAX_PATH * 4> ofDirTW; // Unicode full path (for IDC_CURR_REMOTE and processing)
     std::array<WCHAR, MAX_PATH * 4> szPathW; // Unicode copy of szPath for processing
+    bool bDirectPath{ false };
+    std::array<WCHAR, MAX_PATH> ofDirStrippedW{ 0 };
+    int nIndex = 0;
     int nSelected = -1;
     int nCount{ 0 };
     HWND hWndRemoteList = ::GetDlgItem(hWndIn, IDC_REMOTE_FILELIST);
@@ -2169,7 +2174,7 @@ void FileTransfer::RequestRemoteDirectoryContent(const HWND hWndIn, const LPCWST
         }
     }
 
-    bool bDirectPath{ false };
+    bDirectPath = false;
     if ((nSelected == nCount) || (std::wcslen(ofDirTW.data()) == 0))
     {
         ::GetDlgItemTextW(hWndIn, IDC_CURR_REMOTE, ofDirTW.data(), MAX_PATH);
@@ -2186,7 +2191,7 @@ void FileTransfer::RequestRemoteDirectoryContent(const HWND hWndIn, const LPCWST
             bDirectPath = true;
         }
     }
-    std::array<WCHAR, MAX_PATH> ofDirStrippedW{ 0 }; // Declare outside if block for later use
+    ofDirStrippedW.fill(0);
     if (!bDirectPath)
     {
         // Strip brackets from Unicode ofDirTW to get folder name for .. detection
@@ -2266,7 +2271,7 @@ void FileTransfer::RequestRemoteDirectoryContent(const HWND hWndIn, const LPCWST
     // Todo: In case of shortcuts dir, do a translation here !
 
     // Select the good drive in the drives combo box (the first time only)
-    int nIndex = static_cast<int>(::SendDlgItemMessage(hWndIn, IDC_REMOTE_DRIVECB, CB_GETCURSEL, 0, 0L));
+    nIndex = static_cast<int>(::SendDlgItemMessage(hWndIn, IDC_REMOTE_DRIVECB, CB_GETCURSEL, 0, 0L));
     if (nIndex == LB_ERR)
     {
         std::array<char, 5U> szDrive;
@@ -2823,11 +2828,13 @@ void FileTransfer::SetGlobalCount()
 //
 // Display current status and add it to the history combo box
 //
-void FileTransfer::SetStatus(const LPWSTR szStatus)
+void FileTransfer::SetStatus(LPCWSTR szStatus)
 {
-    if (std::wcslen(szStatus) > (512 + 256 - 1))
+    std::array<wchar_t, 800U> statusCopy{};
+    ::wcsncpy_s(statusCopy.data(), statusCopy.size(), szStatus, _TRUNCATE);
+    if (std::wcslen(statusCopy.data()) > (512 + 256 - 1))
     {
-        szStatus[768U] = L'\0';
+        statusCopy[768U] = L'\0';
     }
 
     //	vnclog.Print(0, _T("SetStatus\n"));
@@ -2837,12 +2844,12 @@ void FileTransfer::SetStatus(const LPWSTR szStatus)
 
     std::array<wchar_t, 800U> szHist;
 
-    ::SetDlgItemTextW(hWnd, IDC_STATUS, szStatus);
+    ::SetDlgItemTextW(hWnd, IDC_STATUS, statusCopy.data());
     _tzset();
     // time(&lTime);
     ::_strdate_s(dbuffer.data(), dbuffer.size());
     ::_strtime_s(tbuffer.data(), tbuffer.size());
-    ::_snwprintf_s(szHist.data(), 800, _TRUNCATE, L" > %hs %hs - %s", dbuffer.data(), tbuffer.data() /*ctime(&lTime)*/, szStatus);
+    ::_snwprintf_s(szHist.data(), 800, _TRUNCATE, L" > %hs %hs - %s", dbuffer.data(), tbuffer.data() /*ctime(&lTime)*/, statusCopy.data());
     {
         COMBOBOXINFO cbi;
         cbi.cbSize = sizeof cbi;

@@ -136,8 +136,8 @@ public:
     char* getDSMPluginConfig() { return m_pref_DSMPluginConfig.data(); }
     char* getSzDSMPlugin() { return m_pref_szDSMPlugin.data(); }
     BOOL getUseDSMPlugin() { return m_pref_UseDSMPlugin; }
-    void setService_commandline(char* const value) { ::strcpy_s(m_pref_service_commandline.data(), m_pref_service_commandline.size(), value); }
-    void setAccept_reject_mesg(char* const value) { ::strcpy_s(m_pref_accept_reject_mesg.data(), m_pref_accept_reject_mesg.size(), value); }
+    void setService_commandline(const char* value) { ::strcpy_s(m_pref_service_commandline.data(), m_pref_service_commandline.size(), value); }
+    void setAccept_reject_mesg(const char* value) { ::strcpy_s(m_pref_accept_reject_mesg.data(), m_pref_accept_reject_mesg.size(), value); }
     BOOL getDebugMode() { return m_pref_DebugMode; }
     void setDebugMode(const BOOL value) { m_pref_DebugMode = value; }
 
@@ -179,13 +179,13 @@ public:
     void setNoScreensaver(const BOOL value) { m_pref_Noscreensaver = value; }
     void setEnableFileTransfer(const BOOL value) { m_pref_EnableFileTransfer = value; }
     void setFTUserImpersonation(const BOOL value) { m_pref_FTUserImpersonation = value; }
-    void setFileTransferRoot(char* const value) { ::strcpy_s(m_pref_FileTransferRoot.data(), m_pref_FileTransferRoot.size(), value); }
+    void setFileTransferRoot(const char* value) { ::strcpy_s(m_pref_FileTransferRoot.data(), m_pref_FileTransferRoot.size(), value); }
     void setAutoPortSelect(const BOOL value) { m_pref_AutoPortSelect = value; }
     void setPortNumber(const LONG port) { m_pref_PortNumber = port; }
     void setHttpPortNumber(const LONG port) { m_pref_HttpPortNumber = port; }
 
 
-    void setAuthhosts(char* const value) { ::strcpy_s(m_pref_authhosts.data(), m_pref_authhosts.size(), value); }
+    void setAuthhosts(const char* value) { ::strcpy_s(m_pref_authhosts.data(), m_pref_authhosts.size(), value); }
 
     void setEnableRemoteInputs(const BOOL value) { m_pref_EnableRemoteInputs = value; }
     void setDisableLocalInputs(const BOOL value) { m_pref_DisableLocalInputs = value; }
@@ -205,7 +205,7 @@ public:
     void setConnectPriority(const int value) { m_pref_ConnectPriority = value; }
     void setQueryDisableTime(const UINT value) { m_pref_QueryDisableTime = value; }
     void setQueryTimeout(const UINT value) { m_pref_QueryTimeout = value; }
-    void setDebugPath(char* const value) { ::strcpy_s(m_pref_DebugPath.data(), m_pref_DebugPath.size(), value); }
+    void setDebugPath(const char* value) { ::strcpy_s(m_pref_DebugPath.data(), m_pref_DebugPath.size(), value); }
 
     void setMaxViewers(const UINT value) { m_pref_MaxViewers = value; }
     void setCollabo(const BOOL value) { m_pref_Collabo = value; }
@@ -245,9 +245,9 @@ public:
         }
     }
 
-    void setDSMPluginConfig(char* const value)
+    void setDSMPluginConfig(const char* value)
     { ::strncpy_s(m_pref_DSMPluginConfig.data(), sizeof(m_pref_DSMPluginConfig) - 1, value, _TRUNCATE); }
-    void setSzDSMPlugin(char* const value) { ::strncpy_s(m_pref_szDSMPlugin.data(), sizeof(m_pref_szDSMPlugin) - 1, value, _TRUNCATE); }
+    void setSzDSMPlugin(const char* value) { ::strncpy_s(m_pref_szDSMPlugin.data(), sizeof(m_pref_szDSMPlugin) - 1, value, _TRUNCATE); }
     void setUseDSMPlugin(const BOOL value) { m_pref_UseDSMPlugin = value; }
     void setDefaultScale(const int value) { m_pref_DefaultScale = value; }
 
@@ -337,7 +337,7 @@ public:
     bool getAllowUserSettingsWithPassword();
     void setAllowUserSettingsWithPassword(bool value);
     bool checkAdminPassword();
-    void setAdminPasswordHash(char* password);
+    void setAdminPasswordHash(const char* password);
     bool isAdminPasswordSet();
     void setShowAllLogs(const bool value) { showAllLogs = value; }
     bool getShowAllLogs() { return showAllLogs; }
@@ -347,7 +347,7 @@ public:
     bool getShowSettings();
     void setShowSettings(const bool value) { showSettings = value; }
     char* getLogFile() { return logfile.data(); }
-    void setLogFile(char* const value) { ::strcpy_s(logfile.data(), logfile.size(), value); }
+    void setLogFile(const char* value) { ::strcpy_s(logfile.data(), logfile.size(), value); }
 
 private:
     explicit SettingsManager();

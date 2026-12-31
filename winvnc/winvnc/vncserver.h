@@ -264,8 +264,8 @@ public:
     virtual void AutoReconnect(const BOOL fEnabled) { m_fAutoReconnect = fEnabled; }
     virtual void IdReconnect(const BOOL fEnabled) { m_fIdReconnect = fEnabled; }
     virtual void AutoReconnectPort(const UINT nPort) { m_AutoReconnectPort = nPort; }
-    virtual void AutoReconnectAdr(char* const szAdr) { ::strcpy_s(m_szAutoReconnectAdr.data(), 255, szAdr); }
-    virtual void AutoReconnectId(char* const szId) { ::strcpy_s(m_szAutoReconnectId.data(), m_szAutoReconnectId.size(), szId); }
+    virtual void AutoReconnectAdr(const char* szAdr) { ::strcpy_s(m_szAutoReconnectAdr.data(), 255, szAdr); }
+    virtual void AutoReconnectId(const char* szId) { ::strcpy_s(m_szAutoReconnectId.data(), m_szAutoReconnectId.size(), szId); }
     virtual void AutoConnectRetry();
     void actualRetryThread();
     VSocket* retrysock;
@@ -282,7 +282,7 @@ public:
 
     bool OS_Shutdown;
     void StopReconnectAll();
-    char* getInfoMsg();
+    const char* getInfoMsg();
     int m_virtualDisplaySupported;
     VirtualDisplay* virtualDisplay;
 

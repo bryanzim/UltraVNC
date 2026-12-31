@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef BOOL (*CheckUserGroupPasswordFn)(char* userin, char* password, char* machine, char* group, int lodom);
+typedef BOOL (*CheckUserGroupPasswordFn)(char* userin, char* password, const char* machine, char* group, int lodom);
 CheckUserGroupPasswordFn CheckUserGroupPassword = nullptr;
 bool CheckAD()
 {

@@ -162,6 +162,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)\logmessages.dll mess
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -219,6 +221,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)\logmessages.dll /MAC
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -275,6 +279,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)$(TargetExt)\logmessa
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>true</MinimalRebuild>
@@ -327,6 +333,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)$(TargetExt)\logmessa
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>true</MinimalRebuild>
@@ -378,6 +386,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)$(TargetExt)\logmessa
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -430,6 +440,8 @@ link -dll -manifest:no -noentry -out:$(OutDir)$(TargetName)$(TargetExt)\logmessa
       </HeaderFileName>
     </Midl>
     <ClCompile>
+      <LanguageStandard>stdcpp23</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LOGMESSAGES_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>

@@ -215,7 +215,7 @@ BOOL GenClientContext(PAUTH_SEQ pAS, const PSEC_WINNT_AUTH_IDENTITY pAuthIdentit
     if (!pAS->fInitialized)
     {
 
-        ss = _AcquireCredentialsHandle(nullptr, _T("NTLM"), SECPKG_CRED_OUTBOUND, nullptr, pAuthIdentity, nullptr, nullptr,
+        ss = _AcquireCredentialsHandle(nullptr, const_cast<LPTSTR>(_T("NTLM")), SECPKG_CRED_OUTBOUND, nullptr, pAuthIdentity, nullptr, nullptr,
                                        &pAS->hcred, &tsExpiry);
         if (ss < 0)
         {
@@ -322,7 +322,7 @@ BOOL GenServerContext(PAUTH_SEQ pAS, const PVOID pIn, const DWORD cbIn, const PV
     if (!pAS->fInitialized)
     {
 
-        ss = _AcquireCredentialsHandle(nullptr, _T("NTLM"), SECPKG_CRED_INBOUND, nullptr, nullptr, nullptr, nullptr, &pAS->hcred,
+        ss = _AcquireCredentialsHandle(nullptr, const_cast<LPTSTR>(_T("NTLM")), SECPKG_CRED_INBOUND, nullptr, nullptr, nullptr, nullptr, &pAS->hcred,
                                        &tsExpiry);
         if (ss < 0)
         {
@@ -395,7 +395,7 @@ BOOL GenServerContext(PAUTH_SEQ pAS, const PVOID pIn, const DWORD cbIn, const PV
 
 ///////////////////////////////////////////////////////////////////////////////
 
-BOOL WINAPI SSPLogonUser(const LPTSTR szDomain, const LPTSTR szUser, const LPTSTR szPassword)
+BOOL WINAPI SSPLogonUser(LPCTSTR szDomain, LPCTSTR szUser, LPCTSTR szPassword)
 {
 
     AUTH_SEQ asServer{ 0 };
@@ -421,7 +421,7 @@ BOOL WINAPI SSPLogonUser(const LPTSTR szDomain, const LPTSTR szUser, const LPTST
         }
 
         // Get max token size
-        _QuerySecurityPackageInfo(_T("NTLM"), &pSPI);
+        _QuerySecurityPackageInfo(const_cast<LPTSTR>(_T("NTLM")), &pSPI);
         cbMaxToken = pSPI->cbMaxToken;
         _FreeContextBuffer(pSPI);
 
@@ -440,11 +440,11 @@ BOOL WINAPI SSPLogonUser(const LPTSTR szDomain, const LPTSTR szUser, const LPTST
         ai.PasswordLength = ::lstrlen(szPassword);
         ai.Flags = SEC_WINNT_AUTH_IDENTITY_UNICODE;
 #else
-        ai.Domain = reinterpret_cast<unsigned char*>(szDomain);
+        ai.Domain = reinterpret_cast<unsigned char*>(const_cast<LPTSTR>(szDomain));
         ai.DomainLength = static_cast<unsigned long>(::lstrlen(szDomain));
-        ai.User = reinterpret_cast<unsigned char*>(szUser);
+        ai.User = reinterpret_cast<unsigned char*>(const_cast<LPTSTR>(szUser));
         ai.UserLength = static_cast<unsigned long>(::lstrlen(szUser));
-        ai.Password = reinterpret_cast<unsigned char*>(szPassword);
+        ai.Password = reinterpret_cast<unsigned char*>(const_cast<LPTSTR>(szPassword));
         ai.PasswordLength = static_cast<unsigned long>(::lstrlen(szPassword));
         ai.Flags = SEC_WINNT_AUTH_IDENTITY_ANSI;
 #endif
@@ -974,7 +974,7 @@ BOOL CUGP(char* const userin, char* const password, [[maybe_unused]] char* const
                     }
                 }
             if ((locdom == 1) || (locdom == 3))
-                if (LU(user.data(), ".", password, LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT, &token))
+                if (LU(user.data(), const_cast<LPTSTR>(_T(".")), password, LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT, &token))
                 {
                     passwd_OK = true;
                     if (passwd_OK == TRUE)

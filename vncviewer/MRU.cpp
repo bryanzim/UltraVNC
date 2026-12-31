@@ -31,7 +31,7 @@ static const TCHAR FIRST_USEABLE_ID = _T('A');
 static const TCHAR LAST_USEABLE_ID = _T('~');
 static const int MRU_MAX_ITEM_LENGTH{ 256 };
 
-MRU::MRU([[maybe_unused]] const LPTSTR keyname, unsigned int maxnum)
+MRU::MRU([[maybe_unused]] LPCTSTR keyname, unsigned int maxnum)
 {
     VNCOptions::setDefaultOptionsFileName(m_optionfile);
     m_maxnum = maxnum;
@@ -45,7 +45,7 @@ MRU::MRU([[maybe_unused]] const LPTSTR keyname, unsigned int maxnum)
 // list longer than the maximum, older ones are deleted.
 
 void ofnInit();
-void MRU::AddItem(const LPTSTR txt)
+void MRU::AddItem(LPCTSTR txt)
 {
     // We don't add empty items.
     if (::_tcslen(txt) == 0)
@@ -140,7 +140,7 @@ int MRU::GetItem(const int index, const LPTSTR buf, int buflen)
 
 // Remove the specified item if it exists.
 // Only one copy will be removed, but nothing should occur more than once.
-void MRU::RemoveItem(const LPTSTR txt)
+void MRU::RemoveItem(LPCTSTR txt)
 {
     std::array<TCHAR, MRU_MAX_ITEM_LENGTH + 1> itembuf;
 
@@ -155,7 +155,7 @@ void MRU::RemoveItem(const LPTSTR txt)
     }
 }
 
-void MRU::SetPos(const LPTSTR txt, const int x, const int y, const int w, const int h)
+void MRU::SetPos(LPCTSTR txt, const int x, const int y, const int w, const int h)
 {
     std::array<TCHAR, 32U> buf;
     ::_sntprintf_s(buf.data(), buf.size(), _TRUNCATE, _T("%d"), x);
@@ -168,26 +168,26 @@ void MRU::SetPos(const LPTSTR txt, const int x, const int y, const int w, const 
     ::WritePrivateProfileStringW(txt, L"h", buf.data(), m_optionfile);
 }
 
-int MRU::Get_x(const LPTSTR txt)
+int MRU::Get_x(LPCTSTR txt)
 {
     std::array<TCHAR, 32U> buf{};
     ::GetPrivateProfileStringW(txt, L"x", L"", buf.data(), 32, m_optionfile);
     return _ttoi(buf.data());
 }
 
-int MRU::Get_y(const LPTSTR txt)
+int MRU::Get_y(LPCTSTR txt)
 {
     std::array<TCHAR, 32U> buf{};
     ::GetPrivateProfileStringW(txt, L"y", L"", buf.data(), 32, m_optionfile);
     return _ttoi(buf.data());
 }
-int MRU::Get_w(const LPTSTR txt)
+int MRU::Get_w(LPCTSTR txt)
 {
     std::array<TCHAR, 32U> buf{};
     ::GetPrivateProfileStringW(txt, L"w", L"", buf.data(), 32, m_optionfile);
     return _ttoi(buf.data());
 }
-int MRU::Get_h(const LPTSTR txt)
+int MRU::Get_h(LPCTSTR txt)
 {
     std::array<TCHAR, 32U> buf{};
     ::GetPrivateProfileStringW(txt, L"h", L"", buf.data(), 32, m_optionfile);

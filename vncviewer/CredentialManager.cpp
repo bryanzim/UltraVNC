@@ -89,7 +89,7 @@ bool CredentialManager::WriteVncPassword(const wchar_t* const host, const int po
     cred.Persist = CRED_PERSIST_LOCAL_MACHINE;
     cred.CredentialBlobSize = static_cast<DWORD>(pwLen);
     cred.CredentialBlob = reinterpret_cast<LPBYTE>(const_cast<char *>(password));
-    cred.UserName = L"UltraVNC";
+    cred.UserName = const_cast<LPWSTR>(L"UltraVNC");
 
     return (::CredWriteW(&cred, 0) != FALSE);
 }

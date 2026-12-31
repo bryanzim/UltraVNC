@@ -260,7 +260,7 @@ public:
 
     // The current mouse position
     rfb::Rect m_cursorpos;
-    void WriteMessageOnScreen(char*, BYTE* scrBuff, UINT scrBuffSize);
+    void WriteMessageOnScreen(const char*, BYTE* scrBuff, UINT scrBuffSize);
     void WriteMessageOnScreenPreConnect(BYTE* scrBuff, UINT scrBuffSize);
 
     sessionmsg* sesmsg;

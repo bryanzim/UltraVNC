@@ -68,8 +68,8 @@ public:
     // Create
     //        Create a socket and attach it to this VSocket object
     VBool Create();                                                           //IPv4
-    VBool CreateConnect(const VString address, const VCard port);             //IPv6
-    VBool CreateBindConnect(const VString address, const VCard port);         //IPv6
+    VBool CreateConnect(const char* address, const VCard port);               //IPv6
+    VBool CreateBindConnect(const char* address, const VCard port);           //IPv6
     VBool CreateBindListen(const VCard port, const VBool localOnly = VFalse); //IPv6
 
 
@@ -104,7 +104,7 @@ public:
     // Connect
     //        Make a stream socket connection to the specified port
     //        on the named machine.
-    VBool Connect(const VString address, const VCard port); //IPv4
+    VBool Connect(const char* address, const VCard port); //IPv4
 
 
     // Listen
@@ -152,9 +152,9 @@ public:
     //        Uses the Winsock API to resolve the supplied DNS name to
     //        an IP address and returns it as an Int32
 
-    static VCard32 Resolve4(const VString name);              // IPv6
-    static bool Resolve6(const VString name, in6_addr* addr); // IPv6
-    static VCard32 Resolve(const VString name);               // IPv4
+    static VCard32 Resolve4(const char* name);              // IPv6
+    static bool Resolve6(const char* name, in6_addr* addr); // IPv6
+    static VCard32 Resolve(const char* name);               // IPv4
 
 
     // SetTimeout

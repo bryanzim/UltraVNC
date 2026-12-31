@@ -54,8 +54,8 @@ void AuthDialog::SetStatusWindow(HWND hwndStatus, const wchar_t* const className
     }
 }
 
-int AuthDialog::DoDialog(const DialogType dialogTypeIn, TCHAR IN_host[MAX_HOST_NAME_LEN], const int IN_port, char hexIn[24U],
-                         char catchphraseIn[1024U])
+int AuthDialog::DoDialog(const DialogType dialogTypeIn, TCHAR IN_host[MAX_HOST_NAME_LEN], const int IN_port, const char* hexIn,
+                         const char* catchphraseIn)
 {
     std::array<TCHAR, 10U> tempchar;
     ::_tcscpy_s(_host.data(), _host.size(), IN_host);

@@ -230,7 +230,7 @@ struct TLSSession
                     params.grbitDisabledProtocols =
                         SP_PROT_SSL2_CLIENT | SP_PROT_SSL3_CLIENT | SP_PROT_TLS1_0_CLIENT | SP_PROT_TLS1_1_CLIENT;
                 }
-                hr = ::AcquireCredentialsHandleW(nullptr, UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
+                hr = ::AcquireCredentialsHandleW(nullptr, const_cast<LPWSTR>(UNISP_NAME_W), (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
                                                nullptr, &newCred, nullptr, nullptr, &hCredentials, nullptr);
                 modernCredentials = SUCCEEDED(hr);
             }
@@ -240,7 +240,7 @@ struct TLSSession
             }
             if (FAILED(hr))
             {
-                hr = ::AcquireCredentialsHandleW(nullptr, UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
+                hr = ::AcquireCredentialsHandleW(nullptr, const_cast<LPWSTR>(UNISP_NAME_W), (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
                                                nullptr, &cred, nullptr, nullptr, &hCredentials, nullptr);
                 modernCredentials = false;
             }
@@ -295,7 +295,7 @@ struct TLSSession
                     legacyCred.cCreds = 1;
                     legacyCred.paCred = &pLocalCert;
                 }
-                hr = ::AcquireCredentialsHandleW(nullptr, UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
+                hr = ::AcquireCredentialsHandleW(nullptr, const_cast<LPWSTR>(UNISP_NAME_W), (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
                                                nullptr, &legacyCred, nullptr, nullptr, &hCredentials, nullptr);
                 if (FAILED(hr))
                 {
@@ -622,7 +622,7 @@ private:
         return dst;
     }
 
-    char* GetAlgName(const ALG_ID algId)
+    const char* GetAlgName(const ALG_ID algId)
     {
         switch (algId)
         {
@@ -839,7 +839,7 @@ static bool GetCertificateThumbprint(const PCCERT_CONTEXT pCert, char* const hex
 void ClientConnection::AuthVeNCrypt()
 {
     int version, temp, size, subType;
-    auto SetLastError = [](char* const error) {
+    auto SetLastError = [](const char* const error) {
         vnclog.Print(0, _T("AuthVeNCrypt: %hs\n"), error);
         std::array<wchar_t, 256U> werror;
         ::MultiByteToWideChar(CP_UTF8, 0, error, -1, werror.data(), 256);
@@ -1212,7 +1212,7 @@ namespace
 // cbData/cbDataLen: tls-server-end-point hash of the server cert, or empty.
 void ClientConnection::AuthSasl(std::uint8_t* const cbData, const std::size_t cbDataLen)
 {
-    auto SetLastError = [](char* const error) {
+    auto SetLastError = [](const char* const error) {
         vnclog.Print(0, _T("AuthSasl: %s\n"), error);
         std::array<wchar_t, 256U> werror;
         ::MultiByteToWideChar(CP_UTF8, 0, error, -1, werror.data(), 256);

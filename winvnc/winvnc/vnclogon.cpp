@@ -22,7 +22,7 @@
 #include <cstring>
 
 extern HINSTANCE hAppInstance;
-extern BOOL WINAPI SSPLogonUser(LPTSTR szDomain, LPTSTR szUser, LPTSTR szPassword);
+extern BOOL WINAPI SSPLogonUser(LPCTSTR szDomain, LPCTSTR szUser, LPCTSTR szPassword);
 std::array<TCHAR, 64U> szUsername;
 TCHAR szPassword[64U];
 std::array<TCHAR, 64U> szDomain;

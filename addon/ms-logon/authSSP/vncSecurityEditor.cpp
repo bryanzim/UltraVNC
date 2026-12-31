@@ -56,7 +56,7 @@ vncSecurityInfo::GetObjectInformation(SI_OBJECT_INFO* const poi)
 
     // this determines the module used to discover stringtable entries
     poi->hInstance = g_hInst;
-    poi->pszServerName = L""; // Todo(?): Here we need the DC??
+    poi->pszServerName = const_cast<LPWSTR>(L""); // Todo(?): Here we need the DC??
     // then also set dwFlags |= SI_SERVER_IS_DC
     poi->pszObjectName = const_cast<wchar_t*>(m_pszObjectName);
     poi->pszPageTitle = const_cast<wchar_t*>(m_pszPageTitle);

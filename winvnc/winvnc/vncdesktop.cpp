@@ -1071,7 +1071,7 @@ vncDesktop::InitBitmap()
     DriverType = NONE;
     if (VideoBuffer())
     {
-        LPSTR driverName = "mv video hook driver2";
+        LPCSTR driverName = "mv video hook driver2";
         BOOL DriverFound;
         DEVMODE devmode;
         ::FillMemory(&devmode, sizeof(DEVMODE), 0);
@@ -1609,7 +1609,7 @@ int vncDesktop::ScreenBuffSize()
 void vncDesktop::FillDisplayInfo(rfbServerInitMsg* const scrinfo) { std::memcpy(scrinfo, &m_scrinfo, sz_rfbServerInitMsg); }
 
 
-void vncDesktop::WriteMessageOnScreen(char* const tt, BYTE* const scrBuff, const UINT scrBuffSize)
+void vncDesktop::WriteMessageOnScreen(const char* const tt, BYTE* const scrBuff, const UINT scrBuffSize)
 {
     // Select the memory bitmap into the memory DC
     RECT rect;
@@ -1810,7 +1810,7 @@ void vncDesktop::WriteMessageOnScreenPreConnect(BYTE* const scrBuff, const UINT 
 
     HFONT hFont, hOldFont;
     ::SetRect(&rect, 0, 10, 640, 640);
-    char* tout = "UltraVNC Server Experimental pre-connect window \n";
+    const char* tout = "UltraVNC Server Experimental pre-connect window \n";
     ::DrawText(m_hmemdc, tout, static_cast<int>(std::strlen(tout)), &rect, DT_CENTER);
 
 

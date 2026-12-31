@@ -960,7 +960,7 @@ bool vncBuffer::GreyScaleRect(rfb::Rect& rect)
     return true;
 }
 
-void vncBuffer::WriteMessageOnScreen(char* const tt) { m_desktop->WriteMessageOnScreen(tt, m_mainbuff, m_backbuffsize); }
+void vncBuffer::WriteMessageOnScreen(const char* const tt) { m_desktop->WriteMessageOnScreen(tt, m_mainbuff, m_backbuffsize); }
 
 void vncBuffer::WriteMessageOnScreenPreConnect() { m_desktop->WriteMessageOnScreenPreConnect(m_mainbuff, m_backbuffsize); }
 

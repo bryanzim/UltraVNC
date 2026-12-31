@@ -72,7 +72,7 @@ void comm_serv::create_sec_attribute()
     secAttr.lpSecurityDescriptor = &secDesc;
     ::InitializeSecurityDescriptor(secAttr.lpSecurityDescriptor, SECURITY_DESCRIPTOR_REVISION);
     ::SetSecurityDescriptorDacl(secAttr.lpSecurityDescriptor, TRUE, nullptr, FALSE);
-    [[maybe_unused]] TCHAR* szSD = TEXT("D:")         // Discretionary ACL
+    [[maybe_unused]] LPCTSTR szSD = TEXT("D:")         // Discretionary ACL
                                      //TEXT("(D;OICI;GA;;;BG)")     // Deny access to built-in guests
                                      //TEXT("(D;OICI;GA;;;AN)")     // Deny access to anonymous logon
         TEXT("(A;OICI;GRGWGX;;;AU)") // Allow read/write/execute to authenticated users
@@ -95,7 +95,7 @@ void comm_serv::create_sec_attribute()
     }
 }
 
-bool comm_serv::Init(char* const name, const int IN_datasize_IN, const int IN_datasize_OUT, const bool app, const bool master)
+bool comm_serv::Init(const char* const name, const int IN_datasize_IN, const int IN_datasize_OUT, const bool app, const bool master)
 {
     datasize_IN = IN_datasize_IN;
     datasize_OUT = IN_datasize_OUT;
@@ -106,7 +106,7 @@ bool comm_serv::Init(char* const name, const int IN_datasize_IN, const int IN_da
     secAttr.lpSecurityDescriptor = &secDesc;
     ::InitializeSecurityDescriptor(secAttr.lpSecurityDescriptor, SECURITY_DESCRIPTOR_REVISION);
     ::SetSecurityDescriptorDacl(secAttr.lpSecurityDescriptor, TRUE, nullptr, FALSE);
-    [[maybe_unused]] TCHAR* szSD = TEXT("D:")         // Discretionary ACL
+    [[maybe_unused]] LPCTSTR szSD = TEXT("D:")         // Discretionary ACL
                                      //TEXT("(D;OICI;GA;;;BG)")     // Deny access to built-in guests
                                      //TEXT("(D;OICI;GA;;;AN)")     // Deny access to anonymous logon
         TEXT("(A;OICI;GRGWGX;;;AU)") // Allow read/write/execute to authenticated users
@@ -702,8 +702,10 @@ bool InputDesktopSelected()
     return TRUE;
 }
 
-DWORD WINAPI Cadthread([[maybe_unused]] const LPVOID lpParam)
+    DWORD WINAPI Cadthread([[maybe_unused]] const LPVOID lpParam)
 {
+    DWORD dwEvent = 0;
+    int counter{ 0 };
     HDESK inputdesktop = ::OpenInputDesktop(0, FALSE,
                                           DESKTOP_CREATEMENU | DESKTOP_CREATEWINDOW | DESKTOP_ENUMERATE | DESKTOP_HOOKCONTROL |
                                               DESKTOP_WRITEOBJECTS | DESKTOP_READOBJECTS | DESKTOP_SWITCHDESKTOP | GENERIC_WRITE);
@@ -727,7 +729,7 @@ DWORD WINAPI Cadthread([[maybe_unused]] const LPVOID lpParam)
     }
     std::array<HANDLE, 1U> Events_ini;
     Events_ini[0U] = StarteventFn.GetEvent();
-    DWORD dwEvent = ::WaitForMultipleObjects(1, Events_ini.data(), FALSE, 5000);
+    dwEvent = ::WaitForMultipleObjects(1, Events_ini.data(), FALSE, 5000);
     switch (dwEvent)
     {
     case WAIT_OBJECT_0 + 0:
@@ -744,7 +746,7 @@ DWORD WINAPI Cadthread([[maybe_unused]] const LPVOID lpParam)
     Events[0U] = keyEventFn.GetEvent();
     Events[1U] = StopeventFn.GetEvent();
     Events[2U] = StarteventFn.GetEvent();
-    int counter{ 0 };
+    counter = 0;
     while (true)
     {
         DWORD dwEventInner = ::WaitForMultipleObjects(3, Events.data(), FALSE, 1000);

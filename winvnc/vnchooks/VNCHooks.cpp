@@ -1095,7 +1095,7 @@ HKEY GetModuleKey(const HKEY basekey, const char* const proc_name, const bool wr
     return modKey;
 }
 
-int GetProfileInt(const LPTSTR key, const int def)
+int GetProfileInt(LPCTSTR key, const int def)
 {
     DWORD type;
     DWORD value;
@@ -1119,7 +1119,7 @@ int GetProfileInt(const LPTSTR key, const int def)
     }
 }
 
-void WriteProfileInt(const LPTSTR key, int value)
+void WriteProfileInt(LPCTSTR key, int value)
 { ::RegSetValueEx(hModuleKey, key, 0, REG_DWORD, reinterpret_cast<unsigned char*>(&value), sizeof(value)); }
 
 void ReadSettings()

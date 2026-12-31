@@ -676,37 +676,37 @@ bool PropertiesDialog::InitDialog(const HWND hwnd)
     hTabControl = ::GetDlgItem(hwnd, IDC_PROPERTIESTAB);
     TCITEM item;
     item.mask = TCIF_TEXT;
-    item.pszText = "Security";
+    item.pszText = const_cast<LPSTR>("Security");
     TabCtrl_InsertItem(hTabControl, 0, &item);
-    item.pszText = "SSL/TLS";
+    item.pszText = const_cast<LPSTR>("SSL/TLS");
     TabCtrl_InsertItem(hTabControl, 1, &item);
-    item.pszText = "Connection";
+    item.pszText = const_cast<LPSTR>("Connection");
     TabCtrl_InsertItem(hTabControl, 2, &item);
-    item.pszText = "Input/FT";
+    item.pszText = const_cast<LPSTR>("Input/FT");
     TabCtrl_InsertItem(hTabControl, 3, &item);
-    item.pszText = "Misc";
+    item.pszText = const_cast<LPSTR>("Misc");
     TabCtrl_InsertItem(hTabControl, 4, &item);
-    item.pszText = "Notifications";
+    item.pszText = const_cast<LPSTR>("Notifications");
     TabCtrl_InsertItem(hTabControl, 5, &item);
-    item.pszText = "Network";
+    item.pszText = const_cast<LPSTR>("Network");
     TabCtrl_InsertItem(hTabControl, 6, &item);
-    item.pszText = "Rules";
+    item.pszText = const_cast<LPSTR>("Rules");
     TabCtrl_InsertItem(hTabControl, 7, &item);
-    item.pszText = "Capture";
+    item.pszText = const_cast<LPSTR>("Capture");
     TabCtrl_InsertItem(hTabControl, 8, &item);
-    item.pszText = "Log";
+    item.pszText = const_cast<LPSTR>("Log");
     TabCtrl_InsertItem(hTabControl, 9, &item);
 
 
     if (showAdminPanel)
     {
         vnclog.Print(LL_INTWARN, VNCLOG("showAdminPanel\n"));
-        item.pszText = "Administration";
+        item.pszText = const_cast<LPSTR>("Administration");
         TabCtrl_InsertItem(hTabControl, 10, &item);
     }
     else if (standalone)
     {
-        item.pszText = "Service";
+        item.pszText = const_cast<LPSTR>("Service");
         TabCtrl_InsertItem(hTabControl, 10, &item);
     }
 
@@ -2459,7 +2459,7 @@ bool PropertiesDialog::onCommand(int command, const HWND hwnd, const int subcomm
             ::ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
             ::ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
             StartUPInfo.wShowWindow = SW_SHOW;
-            StartUPInfo.lpDesktop = "Winsta0\\Default";
+            StartUPInfo.lpDesktop = const_cast<LPSTR>("Winsta0\\Default");
             StartUPInfo.cb = sizeof(STARTUPINFO);
 
             ::CreateProcessAsUser(hPToken, nullptr, dir.data(), nullptr, nullptr, FALSE, DETACHED_PROCESS, nullptr, nullptr,

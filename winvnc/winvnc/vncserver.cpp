@@ -425,7 +425,7 @@ vncClientId vncServer::AddClient(VSocket* const socket, const BOOL auth, const B
     return clientid;
 }
 
-char* vncDeskThreadError(const DWORD code)
+const char* vncDeskThreadError(const DWORD code)
 {
     // create default message
     static std::array<char, 255U> msg;
@@ -2387,7 +2387,7 @@ void vncServer::StopReconnectAll()
     }
 }
 
-char* vncServer::getInfoMsg()
+const char* vncServer::getInfoMsg()
 {
     vncClientList::iterator i;
     for (i = m_authClients.begin(); i != m_authClients.end(); ++i)
