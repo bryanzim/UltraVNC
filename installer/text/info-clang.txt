@@ -1,0 +1,3 @@
+﻿UltraVNC main
+Local clang-cl build (1.8.3.7).
+The virtual display driver, SecureVNC plugin, desktop duplication helper, and language packs in this installer are the matching binaries for this tree. The server, viewer, and the other open-source tools are built from this tree with clang-cl.
