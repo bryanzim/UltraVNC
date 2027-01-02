@@ -9430,7 +9430,7 @@ else // All the files have been processed and hopefully received
                                                 rc.left = LVIR_BOUNDS; // Use BOUNDS for subitems, not LABEL
                                                 rc.top = lpNmlvcd->iSubItem;
                                                 ::SendMessageW(lpNmlvcd->nmcd.hdr.hwndFrom, LVM_GETSUBITEMRECT,
-                                                               (WPARAM)lpNmlvcd->nmcd.dwItemSpec, (LPARAM)&rc);
+                                                               static_cast<WPARAM>(lpNmlvcd->nmcd.dwItemSpec), (LPARAM)&rc);
                                                 // Use actual selection state from ListView
                                                 BOOL bSelected = (ListView_GetItemState(lpNmlvcd->nmcd.hdr.hwndFrom,
                                                                                         static_cast<int>(lpNmlvcd->nmcd.dwItemSpec),
@@ -11092,7 +11092,7 @@ else // All the files have been processed and hopefully received
                                                         rc.left = LVIR_BOUNDS; // Use BOUNDS for subitems, not LABEL
                                                         rc.top = lpNmlvcd->iSubItem;
                                                         SendMessageW(lpNmlvcd->nmcd.hdr.hwndFrom, LVM_GETSUBITEMRECT,
-                                                                     (WPARAM)lpNmlvcd->nmcd.dwItemSpec, (LPARAM)&rc);
+                                                                     static_cast<WPARAM>(lpNmlvcd->nmcd.dwItemSpec), (LPARAM)&rc);
                                                         // Use actual selection state from ListView
                                                         BOOL bSelected =
                                                             (ListView_GetItemState(lpNmlvcd->nmcd.hdr.hwndFrom,

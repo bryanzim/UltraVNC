@@ -48,7 +48,7 @@ bool UltraVNCService::IsShutdown = false;
 HANDLE UltraVNCService::hEndSessionEvent = nullptr;
 HANDLE UltraVNCService::hEvent = nullptr;
 int UltraVNCService::clear_console = 0;
-char* UltraVNCService::app_name = "UltraVNC";
+const char* UltraVNCService::app_name = "UltraVNC";
 std::array<char, 256U> UltraVNCService::cmdtext{};
 std::array<char, MAX_PATH> UltraVNCService::configfilename{};
 std::array<char, MAX_PATH> UltraVNCService::inifile{};
@@ -643,7 +643,7 @@ void UltraVNCService::Set_Safemode()
                 ::strcpy_s(parameters.data(), parameters.size(), "/set safeboot network");
                 SHELLEXECUTEINFO shExecInfo;
                 shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-                shExecInfo.fMask = nullptr;
+                shExecInfo.fMask = 0;
                 shExecInfo.hwnd = ::GetForegroundWindow();
                 shExecInfo.lpVerb = "runas";
                 shExecInfo.lpFile = exe_file_name.data();
@@ -666,7 +666,7 @@ void UltraVNCService::Set_Safemode()
                 ::strcpy_s(parameters.data(), parameters.size(), "/set safeboot network");
                 SHELLEXECUTEINFO shExecInfo;
                 shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-                shExecInfo.fMask = nullptr;
+                shExecInfo.fMask = 0;
                 shExecInfo.hwnd = ::GetForegroundWindow();
                 shExecInfo.lpVerb = "runas";
                 shExecInfo.lpFile = exe_file_name.data();
@@ -689,7 +689,7 @@ void UltraVNCService::Set_Safemode()
             ::strcpy_s(parameters.data(), parameters.size(), "/set safeboot network");
             SHELLEXECUTEINFO shExecInfo;
             shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-            shExecInfo.fMask = nullptr;
+            shExecInfo.fMask = 0;
             shExecInfo.hwnd = ::GetForegroundWindow();
             shExecInfo.lpVerb = "runas";
             shExecInfo.lpFile = exe_file_name.data();
@@ -880,7 +880,7 @@ void UltraVNCService::Restore_safemode()
                 ::strcpy_s(parameters.data(), parameters.size(), "/deletevalue safeboot");
                 SHELLEXECUTEINFO shExecInfo;
                 shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-                shExecInfo.fMask = nullptr;
+                shExecInfo.fMask = 0;
                 shExecInfo.hwnd = ::GetForegroundWindow();
                 shExecInfo.lpVerb = "runas";
                 shExecInfo.lpFile = exe_file_name.data();
@@ -903,7 +903,7 @@ void UltraVNCService::Restore_safemode()
                 ::strcpy_s(parameters.data(), parameters.size(), "/deletevalue safeboot");
                 SHELLEXECUTEINFO shExecInfo;
                 shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-                shExecInfo.fMask = nullptr;
+                shExecInfo.fMask = 0;
                 shExecInfo.hwnd = ::GetForegroundWindow();
                 shExecInfo.lpVerb = "runas";
                 shExecInfo.lpFile = exe_file_name.data();
@@ -926,7 +926,7 @@ void UltraVNCService::Restore_safemode()
             ::strcpy_s(parameters.data(), parameters.size(), "/deletevalue safeboot");
             SHELLEXECUTEINFO shExecInfo;
             shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-            shExecInfo.fMask = nullptr;
+            shExecInfo.fMask = 0;
             shExecInfo.hwnd = ::GetForegroundWindow();
             shExecInfo.lpVerb = "runas";
             shExecInfo.lpFile = exe_file_name.data();
@@ -1440,7 +1440,7 @@ BOOL UltraVNCService::LaunchProcessWin(const DWORD dwSessionId, const bool preco
     ::ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
     StartUPInfo.wShowWindow = SW_SHOW;
     //StartUPInfo.lpDesktop = "Winsta0\\Winlogon";
-    StartUPInfo.lpDesktop = "Winsta0\\Default";
+    StartUPInfo.lpDesktop = const_cast<LPSTR>("Winsta0\\Default");
     StartUPInfo.cb = sizeof(STARTUPINFO);
     SetTBCPrivileges();
     createWinvncExeCall(preconnect, rdpselect);
@@ -1595,7 +1595,7 @@ BOOL UltraVNCService::CreateRemoteSessionProcess(const IN DWORD dwSessionId, IN 
     Char2Wchar(lpCommandLine.data(), A_lpCommandLine, 255);
     ::ZeroMemory(&StartupInfo, sizeof(STARTUPINFOW));
     StartupInfo.wShowWindow = SW_SHOW;
-    StartupInfo.lpDesktop = L"Winsta0\\Winlogon";
+    StartupInfo.lpDesktop = const_cast<LPWSTR>(L"Winsta0\\Winlogon");
     StartupInfo.cb = sizeof(STARTUPINFOW);
 
     std::array<WCHAR, MAX_PATH> szWinStaPath;
