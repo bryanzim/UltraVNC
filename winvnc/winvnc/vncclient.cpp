@@ -180,6 +180,50 @@ static bool IsLoopbackAddress(const char* addr)
 
 // Canonicalize a file-transfer destination path and pin it to the configured root.
 // Returns true if the path is acceptable; on success outCanonical holds the canonical UTF-8 path.
+// True when any component of an absolute path is a junction or symlink.
+// GetFullPathNameW does not resolve reparse points, so a junction inside the
+// file-transfer root would otherwise satisfy the prefix check and then follow
+// out of the root.
+static bool PathContainsReparsePoint(const WCHAR* canon)
+{
+	WCHAR walk[MAX_PATH * 4];
+	if (wcscpy_s(walk, _countof(walk), canon) != 0)
+		return true;
+
+	WCHAR* p = walk;
+	if (p[0] != L'\0' && p[1] == L':' && p[2] == L'\\')
+		p += 3;
+	else if (p[0] == L'\\' && p[1] == L'\\')
+	{
+		int slashes = 0;
+		p += 2;
+		while (*p != L'\0' && slashes < 2)
+		{
+			if (*p == L'\\')
+				++slashes;
+			++p;
+		}
+	}
+	else
+		return true;
+
+	while (*p != L'\0')
+	{
+		while (*p != L'\0' && *p != L'\\')
+			++p;
+		const WCHAR saved = *p;
+		*p = L'\0';
+		const DWORD attr = GetFileAttributesW(walk);
+		*p = saved;
+		if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+			return true;
+		if (saved == L'\0')
+			break;
+		++p;
+	}
+	return false;
+}
+
 static bool ValidateFileTransferPath(const char* szPath, const char* szUtf8Root, std::string& outCanonical, UINT cp = CP_UTF8)
 {
 	outCanonical.clear();
@@ -242,6 +286,8 @@ static bool ValidateFileTransferPath(const char* szPath, const char* szUtf8Root,
 		size_t rootPrefix = wcslen(szRootCanonW);
 		if (wcslen(szCanonW) < rootPrefix || _wcsnicmp(szCanonW, szRootCanonW, rootPrefix) != 0)
 			return false;
+		if (PathContainsReparsePoint(szCanonW))
+			return false;
 	}
 
 	char szCanonA[MAX_PATH * 4];
@@ -259,7 +305,13 @@ bool DeleteFileOrDirectory(WCHAR* srcpath)
 	// For files: use DeleteFileW with \\?\ prefix to support long paths (>260 chars).
 	// For directories: use SHFileOperationW (recursive delete); \\?\ not supported there.
 	DWORD attr = GetFileAttributesW(srcpath);
-	if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY))
+	if (attr == INVALID_FILE_ATTRIBUTES)
+		return false;
+	// Remove the link itself. SHFileOperationW follows a directory junction and
+	// can delete the target tree.
+	if ((attr & FILE_ATTRIBUTE_REPARSE_POINT) && (attr & FILE_ATTRIBUTE_DIRECTORY))
+		return RemoveDirectoryW(srcpath) ? true : false;
+	if (!(attr & FILE_ATTRIBUTE_DIRECTORY))
 	{
 		// It's a file - use DeleteFileW with long path prefix
 		WCHAR longpath[MAX_PATH * 4 + 4];
@@ -270,11 +322,11 @@ bool DeleteFileOrDirectory(WCHAR* srcpath)
 		return DeleteFileW(longpath) ? true : false;
 	}
 
-	// It's a directory (or doesn't exist) - use SHFileOperationW for recursive delete
+	// It's a directory - use SHFileOperationW for recursive delete
 	WCHAR path[MAX_PATH * 4 + 2]; // double null terminator required by SHFileOperationW
 	memset(path, 0, sizeof path);
 	wcsncpy_s(path, MAX_PATH * 4 + 2, srcpath, MAX_PATH * 4);
-	path[wcslen(srcpath) + 1] = 0;
+	path[wcslen(path) + 1] = 0;
 
 	SHFILEOPSTRUCTW op;
 	memset(&op, 0, sizeof(SHFILEOPSTRUCTW));
@@ -289,8 +341,12 @@ bool DeleteFileOrDirectory(WCHAR* srcpath)
 
 static void MakeLongPath(const char* utf8, WCHAR* outW, int outLen)
 {
+	if (outW == NULL || outLen <= 0)
+		return;
+	outW[0] = L'\0';
 	WCHAR tmp[MAX_PATH * 4];
-	MultiByteToWideChar(CP_UTF8, 0, utf8, -1, tmp, MAX_PATH * 4);
+	if (MultiByteToWideChar(CP_UTF8, 0, utf8, -1, tmp, MAX_PATH * 4) <= 0)
+		return;
 	if (tmp[0] && tmp[1] == L':')
 		_snwprintf_s(outW, outLen, _TRUNCATE, L"\\\\?\\%s", tmp);
 	else
@@ -433,9 +489,11 @@ bool isDirectory(const char* name)
 {
 	struct _stat statbuf;
 	// Convert UTF-8 to Unicode for Chinese character support
-	WCHAR nameW[MAX_PATH];
-	MultiByteToWideChar(CP_UTF8, 0, name, -1, nameW, MAX_PATH);
-	_wstat(nameW, &statbuf);
+	WCHAR nameW[MAX_PATH * 4];
+	if (MultiByteToWideChar(CP_UTF8, 0, name, -1, nameW, MAX_PATH * 4) <= 0)
+		return false;
+	if (_wstat(nameW, &statbuf) != 0)
+		return false;
 	return (statbuf.st_mode & _S_IFDIR) == _S_IFDIR;
 }
 bool isDirectoryTransfer(const char* szFileName)
@@ -5117,14 +5175,19 @@ vncClientThread::run(void* arg)
 						{
 							// Unicode path: client sent UTF-8 (or special folder resolved directly to wchar_t above)
 							if (!fSpecialFolderResolvedW)
-								MultiByteToWideChar(CP_UTF8, 0, szDir, -1, szDirW, MAX_PATH + 2);
+							{
+								if (MultiByteToWideChar(CP_UTF8, 0, szDir, -1, szDirW, MAX_PATH + 2) <= 0)
+									fShortError = true;
+							}
 
 							WIN32_FIND_DATAW fdW;
-							HANDLE ff = FindFirstFileW(szDirW, &fdW);
+							HANDLE ff = INVALID_HANDLE_VALUE;
+							if (!fShortError)
+								ff = FindFirstFileW(szDirW, &fdW);
 							SetErrorMode(errmode);
 
 							// Case of media not accessible
-							if (ff == INVALID_HANDLE_VALUE || fShortError)
+							if (ff == INVALID_HANDLE_VALUE)
 							{
 								// Send rfbADirInaccessible so new viewers can mark the folder red.
 								// Old viewers see an unrecognised contentParam with length=0 and treat it as end-of-dir.
@@ -5210,11 +5273,13 @@ vncClientThread::run(void* arg)
 						{
 							// ANSI path: original behaviour
 							WIN32_FIND_DATA fd;
-							HANDLE ff = FindFirstFile(szDir, &fd);
+							HANDLE ff = INVALID_HANDLE_VALUE;
+							if (!fShortError)
+								ff = FindFirstFile(szDir, &fd);
 							SetErrorMode(errmode);
 
 							// Case of media not accessible
-							if (ff == INVALID_HANDLE_VALUE || fShortError)
+							if (ff == INVALID_HANDLE_VALUE)
 							{
 							ft.contentParam = rfbADirInaccessible;
 								ft.length = Swap32IfLE(0);
@@ -5252,7 +5317,9 @@ vncClientThread::run(void* arg)
 
 									// Serialize the interesting part of WIN32_FIND_DATA
 									char szFileSpec[sizeof(WIN32_FIND_DATA)];
-									int nOptLen = sizeof(WIN32_FIND_DATA) - MAX_PATH - 14 + lstrlen(fd.cFileName);
+									int nOptLen = (int)sizeof(WIN32_FIND_DATA) - MAX_PATH - 14 + lstrlen(fd.cFileName);
+									if (nOptLen < 0 || nOptLen > (int)sizeof(WIN32_FIND_DATA))
+										nOptLen = sizeof(WIN32_FIND_DATA);
 									memcpy(szFileSpec, &fd, nOptLen);
 
 									ft.length = Swap32IfLE(nOptLen);
@@ -5266,7 +5333,9 @@ vncClientThread::run(void* arg)
 									// Get rid of the trailing blank chars. It makes a BIG
 									// difference when there's a lot of files in the dir.
 									char szFileSpec[sizeof(WIN32_FIND_DATA)];
-									int nOptLen = sizeof(WIN32_FIND_DATA) - MAX_PATH - 14 + lstrlen(fd.cFileName);
+									int nOptLen = (int)sizeof(WIN32_FIND_DATA) - MAX_PATH - 14 + lstrlen(fd.cFileName);
+									if (nOptLen < 0 || nOptLen > (int)sizeof(WIN32_FIND_DATA))
+										nOptLen = sizeof(WIN32_FIND_DATA);
 									memcpy(szFileSpec, &fd, nOptLen);
 
 									ft.length = Swap32IfLE(nOptLen);
@@ -5319,9 +5388,9 @@ vncClientThread::run(void* arg)
 						WCHAR szDirW[MAX_PATH * 4];
 						BOOL fRet = FALSE;
 						std::string canonDirCreate;
-						if (ValidateFileTransferPath(szDir, settings->getFileTransferRoot(), canonDirCreate))
+						if (ValidateFileTransferPath(szDir, settings->getFileTransferRoot(), canonDirCreate) &&
+							MultiByteToWideChar(CP_UTF8, 0, canonDirCreate.c_str(), -1, szDirW, MAX_PATH * 4) > 0)
 						{
-							MultiByteToWideChar(CP_UTF8, 0, canonDirCreate.c_str(), -1, szDirW, MAX_PATH * 4);
 							fRet = CreateDirectoryW(szDirW, NULL);
 						}
 
@@ -5377,9 +5446,9 @@ vncClientThread::run(void* arg)
 						WCHAR szFileW[MAX_PATH * 4];
 						BOOL fRet = FALSE;
 						std::string canonFileDel;
-						if (ValidateFileTransferPath(szFile, settings->getFileTransferRoot(), canonFileDel))
+						if (ValidateFileTransferPath(szFile, settings->getFileTransferRoot(), canonFileDel) &&
+							MultiByteToWideChar(CP_UTF8, 0, canonFileDel.c_str(), -1, szFileW, MAX_PATH * 4) > 0)
 						{
-							MultiByteToWideChar(CP_UTF8, 0, canonFileDel.c_str(), -1, szFileW, MAX_PATH * 4);
 							fRet = DeleteFileOrDirectory(szFileW);
 						}
 
