@@ -16,10 +16,10 @@
 #include "common/win32_helpers.h"
 #include "vncviewer.h"
 
-#include <windows.h>
+#include <Windows.h>
 
 #include <gdiplus.h>
-#include <shlobj.h>
+#include <ShlObj.h>
 
 #include <array>
 #include <cstddef>
@@ -49,22 +49,22 @@ TCHAR* BrowseFolder(TCHAR* const saved_path, const HWND hwnd)
 
     const TCHAR* path_param = saved_path;
 
-    BROWSEINFO bi{ 0 };
+    BROWSEINFO bi{ nullptr };
     bi.lpszTitle = _T("Browse for folder...");
     bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
     bi.lpfn = BrowseCallbackProc;
-    bi.lParam = (LPARAM)path_param;
+    bi.lParam = reinterpret_cast<LPARAM>(path_param);
     bi.hwndOwner = hwnd;
 
     LPITEMIDLIST pidl = ::SHBrowseForFolder(&bi);
 
-    if (pidl != 0)
+    if (pidl != nullptr)
     {
         //get the name of the folder and put it in path
         ::SHGetPathFromIDList(pidl, path.data());
 
         //free memory used
-        IMalloc* imalloc = 0;
+        IMalloc* imalloc = nullptr;
         if (SUCCEEDED(::SHGetMalloc(&imalloc)))
         {
             imalloc->Free(pidl);
@@ -279,7 +279,7 @@ int Snapshot::DoDialogSnapshot(TCHAR folder[MAX_PATH], TCHAR prefix[56U])
     extern HINSTANCE m_hInstResDLL;
     ::_tcscpy_s(m_folder.data(), m_folder.size(), folder);
     ::_tcscpy_s(m_prefix, prefix);
-    return static_cast<int>(::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SAVEIMAGE), nullptr, (DLGPROC)DlgProc, (LONG_PTR)this));
+    return static_cast<int>(::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SAVEIMAGE), nullptr, reinterpret_cast<DLGPROC>(DlgProc), reinterpret_cast<LONG_PTR>(this)));
 }
 
 BOOL CALLBACK Snapshot::DlgProc(const HWND hwnd, const UINT uMsg, const WPARAM wParam, const LPARAM lParam)

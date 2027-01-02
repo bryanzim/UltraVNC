@@ -127,7 +127,7 @@ public:
     bool setdefaults;
     bool connect(HWND hwnd);
     map<pair<int, int>, int> resolutionMap;
-    ;
+    
 
     bool ViewOnly;
     bool fAutoScaling;

@@ -37,15 +37,15 @@ DoGetBkGndBitmap(IN CONST UINT uBmpResId)
         hbmBkGnd = (HBITMAP)LoadImage( NULL, szFileName, IMAGE_BITMAP, 0, 0,
            LR_CREATEDIBSECTION | LR_DEFAULTSIZE | LR_LOADFROMFILE );*/
         hbmBkGnd =
-            (HBITMAP)::LoadImage(::GetModuleHandle(nullptr), MAKEINTRESOURCE(uBmpResId), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+            reinterpret_cast<HBITMAP>(::LoadImage(::GetModuleHandle(nullptr), MAKEINTRESOURCE(uBmpResId), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION));
 
 
         if (nullptr == hbmBkGnd)
         {
-            hbmBkGnd = (HBITMAP)-1;
+            hbmBkGnd = reinterpret_cast<HBITMAP>(-1);
         }
     }
-    return (hbmBkGnd == (HBITMAP)-1) ? nullptr : hbmBkGnd;
+    return (hbmBkGnd == reinterpret_cast<HBITMAP>(-1)) ? nullptr : hbmBkGnd;
 }
 BOOL DoSDKEraseBkGnd(IN CONST HDC hDC, IN CONST COLORREF crBkGndFill)
 {
@@ -176,5 +176,5 @@ return FALSE;
 
 void ShowAboutBox()
 {
-    [[maybe_unused]] const int res = static_cast<int>(::DialogBox(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_APP_ABOUT), nullptr, (DLGPROC)AboutDlgProc));
+    [[maybe_unused]] const int res = static_cast<int>(::DialogBox(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_APP_ABOUT), nullptr, reinterpret_cast<DLGPROC>(AboutDlgProc)));
 }

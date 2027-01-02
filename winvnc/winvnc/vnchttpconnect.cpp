@@ -200,11 +200,11 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
         std::array<unsigned, 80U> w;
         for (int i{ 0 }; i < 16; ++i)
         {
-            w[i] = (buf[i * 4] << 24) | (buf[i * 4 + 1] << 16) | (buf[i * 4 + 2] << 8) | buf[i * 4 + 3];
+            w[static_cast<std::size_t>(i)] = (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4)]) << 24) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 1)]) << 16) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 2)]) << 8) | static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 3)]);
         }
         for (int i{ 16 }; i < 80; ++i)
         {
-            w[i] = ROL(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            w[static_cast<unsigned long long>(i)] = ROL(w[static_cast<unsigned long long>(i - 3)] ^ w[static_cast<unsigned long long>(i - 8)] ^ w[static_cast<unsigned long long>(i - 14)] ^ w[static_cast<unsigned long long>(i - 16)], 1);
         }
 
         unsigned a = h[0U], b = h[1U], c = h[2U], d = h[3U], e = h[4U];
@@ -231,7 +231,7 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
                 f = b ^ c ^ d;
                 k = 0xCA62C1D6;
             }
-            unsigned t = ROL(a, 5) + f + e + k + w[i];
+            unsigned t = ROL(a, 5) + f + e + k + w[static_cast<unsigned long long>(i)];
             e = d;
             d = c;
             c = ROL(b, 30);
@@ -255,11 +255,11 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
         std::array<unsigned, 80U> w;
         for (int i{ 0 }; i < 16; ++i)
         {
-            w[i] = (buf[i * 4] << 24) | (buf[i * 4 + 1] << 16) | (buf[i * 4 + 2] << 8) | buf[i * 4 + 3];
+            w[static_cast<std::size_t>(i)] = (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4)]) << 24) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 1)]) << 16) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 2)]) << 8) | static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 3)]);
         }
         for (int i{ 16 }; i < 80; ++i)
         {
-            w[i] = ROL(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            w[static_cast<unsigned long long>(i)] = ROL(w[static_cast<unsigned long long>(i - 3)] ^ w[static_cast<unsigned long long>(i - 8)] ^ w[static_cast<unsigned long long>(i - 14)] ^ w[static_cast<unsigned long long>(i - 16)], 1);
         }
         unsigned a = h[0U], b = h[1U], c = h[2U], d = h[3U], e = h[4U];
         for (int i{ 0 }; i < 80; ++i)
@@ -285,7 +285,7 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
                 f = b ^ c ^ d;
                 k = 0xCA62C1D6;
             }
-            unsigned t = ROL(a, 5) + f + e + k + w[i];
+            unsigned t = ROL(a, 5) + f + e + k + w[static_cast<unsigned long long>(i)];
             e = d;
             d = c;
             c = ROL(b, 30);
@@ -306,11 +306,11 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
         std::array<unsigned, 80U> w;
         for (int i{ 0 }; i < 16; ++i)
         {
-            w[i] = (buf[i * 4] << 24) | (buf[i * 4 + 1] << 16) | (buf[i * 4 + 2] << 8) | buf[i * 4 + 3];
+            w[static_cast<std::size_t>(i)] = (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4)]) << 24) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 1)]) << 16) | (static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 2)]) << 8) | static_cast<unsigned>(buf[static_cast<std::size_t>(i * 4 + 3)]);
         }
         for (int i{ 16 }; i < 80; ++i)
         {
-            w[i] = ROL(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            w[static_cast<unsigned long long>(i)] = ROL(w[static_cast<unsigned long long>(i - 3)] ^ w[static_cast<unsigned long long>(i - 8)] ^ w[static_cast<unsigned long long>(i - 14)] ^ w[static_cast<unsigned long long>(i - 16)], 1);
         }
         unsigned a = h[0U], b = h[1U], c = h[2U], d = h[3U], e = h[4U];
         for (int i{ 0 }; i < 80; ++i)
@@ -336,7 +336,7 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
                 f = b ^ c ^ d;
                 k = 0xCA62C1D6;
             }
-            unsigned t = ROL(a, 5) + f + e + k + w[i];
+            unsigned t = ROL(a, 5) + f + e + k + w[static_cast<unsigned long long>(i)];
             e = d;
             d = c;
             c = ROL(b, 30);
@@ -352,7 +352,7 @@ static void WebSHA1Hash(const unsigned char* const data, std::size_t len, unsign
 
     for (int i{ 0 }; i < 5; ++i)
     {
-        PUT32(hash + i * 4, h[i]);
+        PUT32(hash + i * 4, h[static_cast<unsigned long long>(i)]);
     }
 }
 
@@ -433,16 +433,16 @@ static BOOL WebSocketSendFrame(VSocket* const socket, const unsigned char opcode
         hdr[1U] = 127;
         for (int i{ 0 }; i < 8; ++i)
         {
-            hdr[2 + i] = static_cast<char>((len >> (56 - i * 8)));
+            hdr[static_cast<unsigned long long>(2 + i)] = static_cast<char>((len >> (56 - i * 8)));
         }
         hdrLen = 10;
     }
-    if (!socket->SendExactHTTP(hdr.data(), hdrLen))
+    if (!socket->SendExactHTTP(hdr.data(), static_cast<VCard>(hdrLen)))
     {
         vnclog.Print(LL_CONNERR, VNCLOG("WS send frame: header send failed\n"));
         return FALSE;
     }
-    if ((len > 0) && !socket->SendExactHTTP(payload, len))
+    if ((len > 0) && !socket->SendExactHTTP(payload, static_cast<VCard>(len)))
     {
         vnclog.Print(LL_CONNERR, VNCLOG("WS send frame: payload send failed\n"));
         return FALSE;
@@ -474,7 +474,7 @@ static BOOL WebSocketRecvFrame(VSocket* const socket, char* const payload, const
             {
                 return FALSE;
             }
-            len = (static_cast<unsigned char>(lenBytes[0U]) << 8) | static_cast<unsigned char>(lenBytes[1U]);
+            len = static_cast<std::uint64_t>((static_cast<unsigned char>(lenBytes[0U]) << 8) | static_cast<unsigned char>(lenBytes[1U]));
         }
         else if (len == 127)
         {
@@ -485,7 +485,7 @@ static BOOL WebSocketRecvFrame(VSocket* const socket, char* const payload, const
             len = 0;
             for (int i{ 0 }; i < 8; ++i)
             {
-                len = (len << 8) | static_cast<unsigned char>(lenBytes[i]);
+                len = (len << 8) | static_cast<unsigned char>(lenBytes[static_cast<unsigned long long>(i)]);
             }
         }
 
@@ -520,7 +520,7 @@ static BOOL WebSocketRecvFrame(VSocket* const socket, char* const payload, const
 
         if (len > 0)
         {
-            if (!socket->ReadExactHTTP(payload + totalLen, (VCard)len))
+            if (!socket->ReadExactHTTP(payload + totalLen, static_cast<VCard>(len)))
             {
                 return FALSE;
             }
@@ -528,7 +528,7 @@ static BOOL WebSocketRecvFrame(VSocket* const socket, char* const payload, const
             {
                 for (std::uint64_t i{ 0U }; i < len; ++i)
                 {
-                    payload[totalLen + i] ^= mask[i & 3];
+                    payload[static_cast<std::uint64_t>(totalLen) + i] ^= mask[i & 3];
                 }
             }
             totalLen += static_cast<int>(len);
@@ -927,7 +927,7 @@ struct WebSocketBridgeContext
 
 static unsigned __stdcall WSClientToRFB(void* const arg)
 {
-    WebSocketBridgeContext* ctx = (WebSocketBridgeContext*)arg;
+    WebSocketBridgeContext* ctx = reinterpret_cast<WebSocketBridgeContext*>(arg);
     static const int WS_MAX_PAYLOAD = 256 * 1024;
     std::vector<char> payloadBuf(WS_MAX_PAYLOAD);
     char* payload = payloadBuf.data();
@@ -941,7 +941,7 @@ static unsigned __stdcall WSClientToRFB(void* const arg)
         }
         if (len > 0)
         {
-            if (!ctx->rfb->SendExact(payload, len))
+            if (!ctx->rfb->SendExact(payload, static_cast<VCard>(len)))
             {
                 vnclog.Print(LL_CONNERR, VNCLOG("WS->RFB: SendExact failed\n"));
                 ctx->running = FALSE;
@@ -954,7 +954,7 @@ static unsigned __stdcall WSClientToRFB(void* const arg)
 
 static unsigned __stdcall WSRFBToClient(void* const arg)
 {
-    WebSocketBridgeContext* ctx = (WebSocketBridgeContext*)arg;
+    WebSocketBridgeContext* ctx = reinterpret_cast<WebSocketBridgeContext*>(arg);
     static const int RFB_BUF = 256 * 1024;
     std::vector<char> buf(RFB_BUF);
     while (ctx->running)
@@ -1097,7 +1097,7 @@ void vncHTTPConnectThread::DoHTTP(VSocket* const socket)
         }
         if (headerPos < (int)sizeof(headers) - 1)
         {
-            headers[headerPos++] = c;
+            headers[static_cast<unsigned long long>(headerPos++)] = c;
         }
         if (c == '\n')
         {
@@ -1110,7 +1110,7 @@ void vncHTTPConnectThread::DoHTTP(VSocket* const socket)
             emptyline = FALSE;
         }
     }
-    headers[headerPos] = 0;
+    headers[static_cast<unsigned long long>(headerPos)] = 0;
 
 
     // Is this a WebSocket upgrade request for the RFB tunnel?
@@ -1312,7 +1312,7 @@ vncHTTPConnect::~vncHTTPConnect()
     {
         // *** This is a hack to force the listen thread out of the accept call,
         // because Winsock accept semantics are broken.
-        ((vncHTTPConnectThread*)m_thread)->m_shutdown = TRUE;
+        (reinterpret_cast<vncHTTPConnectThread*>(m_thread))->m_shutdown = TRUE;
 
         VSocket socket;
         if (settings->getIPV6())
@@ -1374,7 +1374,7 @@ BOOL vncHTTPConnect::Init(vncServer* const server, UINT port)
     }
 
     // And start it running
-    return ((vncHTTPConnectThread*)m_thread)->Init(&m_socket, server);
+    return (reinterpret_cast<vncHTTPConnectThread*>(m_thread))->Init(&m_socket, server);
 }
 
 BOOL vncHTTPConnect::InitTLS(vncServer* const server, UINT port, const char* certThumbprint)
@@ -1408,7 +1408,7 @@ BOOL vncHTTPConnect::InitTLS(vncServer* const server, UINT port, const char* cer
         return FALSE;
     }
 
-    vncHTTPConnectThread* t = (vncHTTPConnectThread*)m_thread;
+    vncHTTPConnectThread* t = reinterpret_cast<vncHTTPConnectThread*>(m_thread);
     t->m_tlsEnabled = true;
     if (certThumbprint && certThumbprint[0U])
     {

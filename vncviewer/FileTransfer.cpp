@@ -41,8 +41,8 @@
 #include "ViewerBounds.h"
 #include "vncviewer.h"
 
-#include <commctrl.h>
-#include <shlobj.h>
+#include <CommCtrl.h>
+#include <ShlObj.h>
 
 #include <array>
 #include <cstddef>
@@ -203,7 +203,7 @@ static FileTransfer* g_FileTransferSingleton = nullptr;
 // so without volatile the timer thread can read a stale cached value.
 static volatile bool g_fHeadlessUpload{ false };
 
-HWND hFTWnd = 0;
+HWND hFTWnd = nullptr;
 static std::string make_temp_filename(const char* const szRemoteFileName)
 {
     // don't add prefix for directory transfers.
@@ -314,7 +314,7 @@ FileTransfer::FileTransfer(VNCviewerApp* const l_pApp, ClientConnection* pCC)
     m_hDestFile = INVALID_HANDLE_VALUE;
     m_fFileUploadRunning = false;
     m_fFileDownloadRunning = false;
-    hWnd = 0;
+    hWnd = nullptr;
     m_fFocusLocal = true;
     std::memset(m_szFTParamTitle.data(), 0, sizeof m_szFTParamTitle);
     std::memset(m_szFTParamComment.data(), 0, sizeof m_szFTParamComment);
@@ -362,8 +362,8 @@ FileTransfer::FileTransfer(VNCviewerApp* const l_pApp, ClientConnection* pCC)
 
     for (int i{ 0 }; i < 3; ++i)
     {
-        bSortDirectionsL[i] = false;
-        bSortDirectionsR[i] = false;
+        bSortDirectionsL[static_cast<unsigned long long>(i)] = false;
+        bSortDirectionsR[static_cast<unsigned long long>(i)] = false;
     }
     // 16 April 2008 jdp
     // load richedit so the path display can handly mbcs
@@ -429,7 +429,7 @@ void FileTransfer::InitFTTimer()
     }
 
     m_fSendFileChunk = false;
-    m_mmRes = timeSetEvent(10, 0, (LPTIMECALLBACK)fpTimer, (DWORD_PTR)this, TIME_PERIODIC);
+    m_mmRes = timeSetEvent(10, 0, reinterpret_cast<LPTIMECALLBACK>(fpTimer), reinterpret_cast<DWORD_PTR>(this), TIME_PERIODIC);
 #else
 
     if (m_timerID != 0xFFFFFFFF)
@@ -476,7 +476,7 @@ void CALLBACK FileTransfer::fpTimerProc([[maybe_unused]] const HWND hwnd, [[mayb
 void CALLBACK FileTransfer::fpTimer([[maybe_unused]] const UINT uID, [[maybe_unused]] const UINT uMsg, const DWORD_PTR dwUser, [[maybe_unused]] const DWORD_PTR dw1,
                                     [[maybe_unused]] const DWORD_PTR dw2)
 {
-    FileTransfer* ft = (FileTransfer*)dwUser;
+    FileTransfer* ft = reinterpret_cast<FileTransfer*>(dwUser);
 
     TimerCallback(ft);
 }
@@ -631,7 +631,7 @@ void FileTransfer::ProcessOneFileTransferMsg()
     m_pCC->m_nNetRectBufOffset = 0;
 
     rfbFileTransferMsg ft;
-    m_pCC->ReadExact(((char*)&ft) + m_pCC->m_nTO, sz_rfbFileTransferMsg - m_pCC->m_nTO);
+    m_pCC->ReadExact((reinterpret_cast<char*>(&ft)) + m_pCC->m_nTO, sz_rfbFileTransferMsg - m_pCC->m_nTO);
     if (!ViewerBounds::payload(Swap32IfLE(ft.length)))
         throw ErrorException(L"File-transfer payload exceeds size limit.");
 
@@ -665,7 +665,7 @@ void FileTransfer::ProcessOneFileTransferMsg()
         // Strip the unicode flag to get the base content param
         const CARD16 rawParam = ft.contentParam;
         const bool fUnicodeEntry = (rawParam & rfbADirUnicode) != 0;
-        const CARD16 baseParam = rawParam & ~(CARD16)rfbADirUnicode;
+        const CARD16 baseParam = rawParam & ~static_cast<CARD16>(rfbADirUnicode);
         switch (baseParam)
         {
         // Response to a rfbRDrivesList request
@@ -750,7 +750,7 @@ void FileTransfer::ProcessOneFileTransferMsg()
     // The server can send the checksums of the destination file before sending a ack through
     // rfbFileAcceptHeader (only if the destination file already exists and is accessible)
     case rfbFileChecksums:
-        ReceiveDestinationFileChecksums(Swap32IfLE(ft.size), Swap32IfLE(ft.length));
+        ReceiveDestinationFileChecksums(static_cast<int>(Swap32IfLE(ft.size)), Swap32IfLE(ft.length));
         m_pCC->SetRecvTimeout();
         break;
 
@@ -770,17 +770,17 @@ void FileTransfer::ProcessOneFileTransferMsg()
         switch (ft.contentParam)
         {
         case rfbADirCreate:
-            CreateRemoteDirectoryFeedback(Swap32IfLE(ft.size), Swap32IfLE(ft.length));
+            CreateRemoteDirectoryFeedback(static_cast<long>(Swap32IfLE(ft.size)), Swap32IfLE(ft.length));
             m_fFileCommandPending = false;
             break;
 
         case rfbAFileDelete:
-            DeleteRemoteFileFeedback(Swap32IfLE(ft.size), Swap32IfLE(ft.length));
+            DeleteRemoteFileFeedback(static_cast<long>(Swap32IfLE(ft.size)), Swap32IfLE(ft.length));
             m_fFileCommandPending = false;
             break;
 
         case rfbAFileRename:
-            RenameRemoteFileOrDirectoryFeedback(Swap32IfLE(ft.size), Swap32IfLE(ft.length));
+            RenameRemoteFileOrDirectoryFeedback(static_cast<long>(Swap32IfLE(ft.size)), Swap32IfLE(ft.length));
             m_fFileCommandPending = false;
             break;
         }
@@ -789,7 +789,7 @@ void FileTransfer::ProcessOneFileTransferMsg()
     // Should never be handled here but in the File Transfer Loop
     case rfbFilePacket:
         m_pCC->SetRecvTimeout();
-        ReceiveFileChunk(Swap32IfLE(ft.length), Swap32IfLE(ft.size));
+        ReceiveFileChunk(Swap32IfLE(ft.length), static_cast<int>(Swap32IfLE(ft.size)));
         // adzm 2010-09
         m_pCC->SendKeepAlive(false, true);
         break;
@@ -817,13 +817,13 @@ void FileTransfer::ProcessOneFileTransferMsg()
             m_nBlockSize = 4096; // Old packet size value...
             ShowWindow(GetDlgItem(hWnd, IDC_RENAME_B), SW_HIDE);
 
-            TestPermission(Swap32IfLE(ft.size), 0);
+            TestPermission(static_cast<long>(Swap32IfLE(ft.size)), 0);
         }
         break;
 
     // New File Transfer handshaking/permission method (from RC19)
     case rfbFileTransferAccess:
-        TestPermission(Swap32IfLE(ft.size), ft.contentParam);
+        TestPermission(static_cast<long>(Swap32IfLE(ft.size)), ft.contentParam);
         break;
 
     default:
@@ -856,7 +856,7 @@ void FileTransfer::RequestPermission()
     // ft.contentParam = rfbFileTransferVersion;
     ft.length = 0;
     ft.size = 0;
-    m_pCC->WriteExact((char*)&ft, sz_rfbFileTransferMsg, rfbFileTransfer);
+    m_pCC->WriteExact(reinterpret_cast<char*>(&ft), sz_rfbFileTransferMsg, rfbFileTransfer);
     return;
 }
 
@@ -871,7 +871,7 @@ void FileTransfer::StartFTSession()
     std::memset(&ft, 0, sizeof ft);
     ft.type = rfbFileTransfer;
     ft.contentType = rfbFileTransferSessionStart;
-    m_pCC->WriteExact((char*)&ft, sz_rfbFileTransferMsg, rfbFileTransfer);
+    m_pCC->WriteExact(reinterpret_cast<char*>(&ft), sz_rfbFileTransferMsg, rfbFileTransfer);
 }
 
 void FileTransfer::EndFTSession()
@@ -885,7 +885,7 @@ void FileTransfer::EndFTSession()
     std::memset(&ft, 0, sizeof ft);
     ft.type = rfbFileTransfer;
     ft.contentType = rfbFileTransferSessionEnd;
-    m_pCC->WriteExact((char*)&ft, sz_rfbFileTransferMsg, rfbFileTransfer);
+    m_pCC->WriteExact(reinterpret_cast<char*>(&ft), sz_rfbFileTransferMsg, rfbFileTransfer);
 }
 //
 // Free lParam (wstring*) memory for all items in a ListView, then clear it
@@ -894,11 +894,11 @@ void FileTransfer::EndFTSession()
 // Sort comparator: folders (display text starts with '[') before files, then alphabetical within each group
 static int CALLBACK FolderFirstSort(const LPARAM lParam1, const LPARAM lParam2, const LPARAM lParamSort)
 {
-    HWND hWndList = (HWND)lParamSort;
+    HWND hWndList = reinterpret_cast<HWND>(lParamSort);
     std::array<WCHAR, MAX_PATH + 4> sz1{ 0 };
     std::array<WCHAR, MAX_PATH + 4> sz2{ 0 };
-    ListView_GetItemText(hWndList, lParam1, 0, sz1.data(), static_cast<int>(sz1.size()));
-    ListView_GetItemText(hWndList, lParam2, 0, sz2.data(), static_cast<int>(sz2.size()));
+    ListView_GetItemText(hWndList, lParam1, 0, sz1.data(), static_cast<int>(sz1.size()))
+    ListView_GetItemText(hWndList, lParam2, 0, sz2.data(), static_cast<int>(sz2.size()))
     bool b1folder = (sz1[0U] == L'[');
     bool b2folder = (sz2[0U] == L'[');
     if (b1folder != b2folder)
@@ -918,9 +918,9 @@ static void FTListViewClear(const HWND hWndList)
         ItemW.mask = LVIF_PARAM;
         ItemW.iItem = i;
         ItemW.iSubItem = 0;
-        if (::SendMessageW(hWndList, LVM_GETITEMW, 0, (LPARAM)&ItemW))
+        if (::SendMessageW(hWndList, LVM_GETITEMW, 0, reinterpret_cast<LPARAM>(&ItemW)))
         {
-            std::wstring* p = reinterpret_cast<std::wstring*>(ItemW.lParam & ~(LPARAM)0x00000001);
+            std::wstring* p = reinterpret_cast<std::wstring*>(ItemW.lParam & ~static_cast<LPARAM>(0x00000001));
             delete p;
         }
     }
@@ -1221,13 +1221,13 @@ void FileTransfer::GetFriendlyFileSizeString(__int64 Size, char* szText, int siz
     }
     else if (Size > (1024 * 1024))
     {
-        unsigned long lRest = (Size % (1024 * 1024));
+        unsigned long lRest = (static_cast<unsigned long>(Size % (1024 * 1024)));
         Size /= (1024 * 1024);
         _snprintf_s(szText, size, _TRUNCATE, "%u.%2.2lu Mb", (unsigned long)Size, lRest * 100 / 1024 / 1024);
     }
     else if (Size > 1024)
     {
-        unsigned long lRest = Size % (1024);
+        unsigned long lRest = static_cast<unsigned long>(Size % (1024));
         Size /= 1024;
         _snprintf_s(szText, size, _TRUNCATE, "%u.%2.2lu Kb", (unsigned long)Size, lRest * 100 / 1024);
     }

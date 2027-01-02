@@ -32,10 +32,10 @@
 #include <winternl.h>
 
 #define SCHANNEL_USE_BLACKLISTS
-#include <commctrl.h>
+#include <CommCtrl.h>
 #include <cryptuiapi.h>
 #include <schannel.h>
-#include <shlwapi.h>
+#include <Shlwapi.h>
 #include <wincrypt.h>
 
 #include <cstdio>
@@ -56,7 +56,7 @@ struct DynBuffer
     BYTE* buffer;
     DWORD pos, size, capacity;
 
-    explicit DynBuffer() : buffer(0), pos{ 0 }, size{ 0 }, capacity{ 0 } {}
+    explicit DynBuffer() : buffer(nullptr), pos{ 0 }, size{ 0 }, capacity{ 0 } {}
     ~DynBuffer() { delete[] buffer; }
 
     BYTE* EnsureFree(const DWORD avail)
@@ -73,7 +73,7 @@ struct DynBuffer
         }
         if (size + avail > capacity)
         {
-            capacity = (size + avail + CapacityStep - 1) & -CapacityStep;
+            capacity = (size + avail + CapacityStep - 1) & static_cast<DWORD>(-CapacityStep);
             BYTE* prev = buffer;
             buffer = new BYTE[capacity];
             std::memcpy(buffer, prev, size);
@@ -86,9 +86,9 @@ struct DynBuffer
 
     inline BYTE* GetTail() { return buffer + size; }
 
-    inline int GetAvailable() { return maximum(size - pos, 0); }
+    inline int GetAvailable() { return maximum(static_cast<int>(size - pos), 0); }
 
-    inline int GetFree() { return maximum(capacity - size, 0); }
+    inline int GetFree() { return maximum(static_cast<int>(capacity - size), 0); }
 };
 
 // Schannel based TLS wrapper implemented as a "Sans I/O" protocol
@@ -124,8 +124,8 @@ struct TLSSession
         : state(StateNew), hostName(nullptr), isServer(false), pLocalCert(nullptr), pRemoteCert(nullptr), contextReq(0),
           modernCredentials(false)
     {
-        SecInvalidateHandle(&hCredentials);
-        SecInvalidateHandle(&hContext);
+        SecInvalidateHandle(&hCredentials)
+        SecInvalidateHandle(&hContext)
         inDesc.ulVersion = SECBUFFER_VERSION;
         inDesc.cBuffers = _countof(inBuffers);
         inDesc.pBuffers = inBuffers;
@@ -523,7 +523,7 @@ struct TLSSession
         }
         httpsPolicy.cbSize = sizeof(httpsPolicy);
         httpsPolicy.dwAuthType = (isServer ? AUTHTYPE_CLIENT : AUTHTYPE_SERVER);
-        httpsPolicy.pwszServerName = (isServer ? nullptr : (WCHAR*)host.c_str());
+        httpsPolicy.pwszServerName = (isServer ? nullptr : const_cast<WCHAR*>(reinterpret_cast<const WCHAR *>(host.c_str())));
         policyPara.cbSize = sizeof(policyPara);
         policyPara.pvExtraPolicyPara = &httpsPolicy;
         policyStatus.cbSize = sizeof(policyStatus);
@@ -534,7 +534,7 @@ struct TLSSession
         }
         if (FAILED(policyStatus.dwError))
         {
-            SetLastError(nullptr, policyStatus.dwError);
+            SetLastError(nullptr, static_cast<HRESULT>(policyStatus.dwError));
             goto Exit;
         }
         isvalid = true;
@@ -664,7 +664,7 @@ struct TLSPlugin : public IPlugin
         {
             SetLastError(session.lastError);
         }
-        *pnTransformedDataLen = encBuffer.size;
+        *pnTransformedDataLen = static_cast<int>(encBuffer.size);
         encBuffer.size = 0;
         return encBuffer.buffer;
     }
@@ -680,8 +680,8 @@ struct TLSPlugin : public IPlugin
                 return decBuffer.buffer; // anything non-NULL
             }
             *pnRestoredDataLen = 1;
-            BYTE* dst = decBuffer.EnsureFree(*pnRestoredDataLen);
-            decBuffer.size += *pnRestoredDataLen;
+            BYTE* dst = decBuffer.EnsureFree(static_cast<DWORD>(*pnRestoredDataLen));
+            decBuffer.size += static_cast<DWORD>(*pnRestoredDataLen);
             return dst;
         }
         if (decBuffer.GetAvailable() > 0)
@@ -691,7 +691,7 @@ struct TLSPlugin : public IPlugin
             {
                 SetLastError(session.lastError);
             }
-            if ((outBuffer.GetAvailable() > 0) && !connection.Write((char*)outBuffer.GetHead(), outBuffer.GetAvailable(), false))
+            if ((outBuffer.GetAvailable() > 0) && !connection.Write(reinterpret_cast<char*>(outBuffer.GetHead()), outBuffer.GetAvailable(), false))
             {
                 SetLastError("TLS handshake response could not be sent");
             }
@@ -699,8 +699,8 @@ struct TLSPlugin : public IPlugin
         if (decPlain.GetAvailable() >= wanted)
         {
             *pnRestoredDataLen = wanted;
-            std::memcpy(pTransBuffer, decPlain.GetHead(), wanted);
-            decPlain.pos += wanted;
+            std::memcpy(pTransBuffer, decPlain.GetHead(), static_cast<size_t>(wanted));
+            decPlain.pos += static_cast<DWORD>(wanted);
         }
         else
         {
@@ -772,26 +772,26 @@ void ClientConnection::AuthVeNCrypt()
     if (version >= 2)
     {
         version = Swap16IfLE(2);
-        WriteExact((char*)&version, 2);
+        WriteExact(reinterpret_cast<char*>(&version), 2);
     }
     else
     {
         version = 0;
-        WriteExact((char*)&version, 2);
+        WriteExact(reinterpret_cast<char*>(&version), 2);
         return SetLastError("Unsupported version");
     }
     temp = 0;
-    ReadExact((char*)&temp, 1);
+    ReadExact(reinterpret_cast<char*>(&temp), 1);
     if (temp)
         return SetLastError("Server reported unsupported version");
     size = 0;
-    ReadExact((char*)&size, 1);
+    ReadExact(reinterpret_cast<char*>(&size), 1);
     subType = -1;
     for (int i = 0; i < size; i++)
     {
-        ReadExact((char*)&temp, 4);
+        ReadExact(reinterpret_cast<char*>(&temp), 4);
         {
-            temp = Swap32IfLE(temp);
+            temp = static_cast<int>(Swap32IfLE(temp));
             // Prefer SASL subtypes (X509SASL > others) so an updated viewer
             // uses SCRAM(-PLUS) when the server offers it; servers that don't
             // list SASL keep the previous first-supported-wins behaviour.
@@ -821,8 +821,8 @@ void ClientConnection::AuthVeNCrypt()
     if (subType < 0)
         return SetLastError("No valid sub-type");
     m_lastVeNCryptSubType = subType;
-    temp = Swap32IfLE(subType);
-    WriteExact((char*)&temp, 4);
+    temp = static_cast<int>(Swap32IfLE(subType));
+    WriteExact(reinterpret_cast<char*>(&temp), 4);
 
     // tls-server-end-point (RFC 5929) channel binding data, filled after the
     // TLS handshake when a certificate-bearing subtype was negotiated.
@@ -835,7 +835,7 @@ void ClientConnection::AuthVeNCrypt()
         // TLS/X509 subtypes. Read it with the normal connection timeout so a
         // delayed Ack cannot be mistaken for the first byte of a TLS record.
         temp = 0;
-        ReadExact((char*)&temp, 1);
+        ReadExact(reinterpret_cast<char*>(&temp), 1);
         if (temp != 1)
             return SetLastError("Server unsupported sub-type");
 
@@ -850,15 +850,15 @@ void ClientConnection::AuthVeNCrypt()
             size = outbuf.GetAvailable();
             if (size > 0)
             {
-                WriteExact((char*)outbuf.GetHead(), size);
+                WriteExact(reinterpret_cast<char*>(outbuf.GetHead()), size);
                 outbuf.size = 0;
             }
             if (session.IsReady())
                 break;
             size = 1;
-            inbuf.EnsureFree(size);
-            ReadExact((char*)inbuf.GetTail(), size);
-            inbuf.size += size;
+            inbuf.EnsureFree(static_cast<DWORD>(size));
+            ReadExact(reinterpret_cast<char*>(inbuf.GetTail()), size);
+            inbuf.size += static_cast<DWORD>(size);
         }
         if (!session.ValidateRemoteCertificate())
         {
@@ -931,7 +931,7 @@ void ClientConnection::AuthVeNCrypt()
                     size = outbuf.GetAvailable();
                     if (size > 0)
                     {
-                        WriteExact((char*)outbuf.GetHead(), size);
+                        WriteExact(reinterpret_cast<char*>(outbuf.GetHead()), size);
                         outbuf.size = 0;
                     }
                     throw CancelException(L"Authentication cancelled");
@@ -1087,7 +1087,7 @@ namespace
         {
             try
             {
-                m_conn->WriteExact((char*)data, static_cast<int>(len));
+                m_conn->WriteExact(const_cast<char*>(reinterpret_cast<const char *>(data)), static_cast<int>(len));
             }
             catch (...)
             {
@@ -1099,7 +1099,7 @@ namespace
         {
             try
             {
-                m_conn->ReadExact((char*)data, static_cast<int>(len));
+                m_conn->ReadExact(reinterpret_cast<char*>(data), static_cast<int>(len));
             }
             catch (...)
             {

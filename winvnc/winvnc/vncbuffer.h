@@ -22,8 +22,8 @@ class vncDesktop;
 
 class vncBuffer;
 
-#if !defined(_WINVNC_VNCBUFFER)
-#define _WINVNC_VNCBUFFER
+#if !defined(WINVNC_VNCBUFFER)
+#define WINVNC_VNCBUFFER
 #pragma once
 
 
@@ -152,4 +152,4 @@ public:
     bool VideDriverUsed();
 };
 
-#endif // _WINVNC_VNCBUFFER
+#endif // WINVNC_VNCBUFFER

@@ -113,7 +113,7 @@ public:
     {
         strncpy_s(m_pref_VeNCryptSubtypes, v, sizeof(m_pref_VeNCryptSubtypes) - 1);
         m_pref_VeNCryptSubtypes[sizeof(m_pref_VeNCryptSubtypes) - 1] = 0;
-    };
+    }
     // RA2 / RA2ne (RealVNC RSA-AES security types 5/6/129/130), reusing the
     // VeNCrypt certificate RSA key as the server identity.
     BOOL getEnableRA2() { return m_pref_EnableRA2; };
@@ -258,7 +258,7 @@ public:
     bool DoServerStateUpdates() { return m_pref_fEnableStateUpdates; }
     void EnableKeepAlives(bool newstate) { m_pref_fEnableKeepAlive = newstate; }
     bool DoKeepAlives() { return m_pref_fEnableKeepAlive; }
-    BOOL RunningFromExternalService() { return m_pref_fRunningFromExternalService; };
+    BOOL RunningFromExternalService() { return m_pref_fRunningFromExternalService; }
     void setRunningFromExternalService(BOOL fEnabled);
     BOOL RunningFromExternalServiceRdp() { return m_pref_fRunningFromExternalServiceRdp; };
     void setRunningFromExternalServiceRdp(BOOL fEnabled) { m_pref_fRunningFromExternalServiceRdp = fEnabled; };

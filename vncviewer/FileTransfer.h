@@ -9,8 +9,8 @@
 //
 
 
-#ifndef FILETRANSFER_H__
-#define FILETRANSFER_H__
+#ifndef FILETRANSFER_H
+#define FILETRANSFER_H
 #pragma once
 
 #include "ClipboardFiles.h"
@@ -282,4 +282,4 @@ public:
     void PreparePaste(HWND dialog);
 };
 
-#endif // FILETRANSFER_H__
+#endif // FILETRANSFER_H

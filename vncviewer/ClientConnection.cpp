@@ -64,16 +64,16 @@ extern "C" {
 #include <rfb/dh.h>
 #include <sodium.h> // For X25519 key exchange (MS-Logon III)
 
-#include <commctrl.h>
+#include <CommCtrl.h>
 
 #ifndef WM_MOUSEHWHEEL
 #define WM_MOUSEHWHEEL 0x020E
 #endif
 #include "common/win32_helpers.h"
 
-#include <lmaccess.h>
-#include <lmalert.h>
-#include <lmat.h>
+#include <LMaccess.h>
+#include <LMalert.h>
+#include <LMat.h>
 #include <shellapi.h>
 
 using namespace helper;
@@ -268,12 +268,12 @@ BOOL CALLBACK DialogProc(HWND hWnd, UINT Message, WPARAM wParam, LPARAM lParam);
 
 // adzm - 2010-07 - Extended clipboard
 ClientConnection::ClientConnection(VNCviewerApp* pAppLocal)
-    : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
+    : fis{ nullptr }, zis{ nullptr }, zstdis{ nullptr }, m_clipboard(ClipboardSettings::defaultViewerCaps)
 { Init(pAppLocal); }
 
 // adzm - 2010-07 - Extended clipboard
 ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
-    : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
+    : fis{ nullptr }, zis{ nullptr }, zstdis{ nullptr }, m_clipboard(ClipboardSettings::defaultViewerCaps)
 {
     Init(pAppLocal);
     if (m_opts->autoDetect)
@@ -290,11 +290,11 @@ ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
         struct sockaddr_storage svraddr;
         int sasize = sizeof(svraddr);
         std::memset(&svraddr, 0, sizeof(svraddr));
-        if (getpeername(sock, (struct sockaddr*)&svraddr, &sasize) != SOCKET_ERROR)
+        if (getpeername(sock, reinterpret_cast<struct sockaddr*>(&svraddr), &sasize) != SOCKET_ERROR)
         {
             if (svraddr.ss_family == AF_INET)
             {
-                struct sockaddr_in* s = (struct sockaddr_in*)&svraddr;
+                struct sockaddr_in* s = reinterpret_cast<struct sockaddr_in*>(&svraddr);
                 m_port = ntohs(s->sin_port);
                 ::_sntprintf_s(m_host.data(), m_host.size(), _TRUNCATE, _T("%u.%u.%u.%u"),
                                static_cast<unsigned int>(s->sin_addr.S_un.S_un_b.s_b1),
@@ -305,7 +305,7 @@ ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
             else
             {
 #undef Byte
-                struct sockaddr_in6* s = (struct sockaddr_in6*)&svraddr;
+                struct sockaddr_in6* s = reinterpret_cast<struct sockaddr_in6*>(&svraddr);
                 m_port = ntohs(s->sin6_port);
                 ::_sntprintf_s(m_host.data(), m_host.size(), _TRUNCATE,
                                _T("%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x"),
@@ -320,13 +320,13 @@ ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
         {
             ::_tcscpy_s(m_host.data(), m_host.size(), sz_L1.data());
             m_port = 0;
-        };
+        }
     }
     else
     {
         struct sockaddr_in svraddr;
         int sasize = sizeof(svraddr);
-        if (getpeername(sock, (struct sockaddr*)&svraddr, &sasize) != SOCKET_ERROR)
+        if (getpeername(sock, reinterpret_cast<struct sockaddr*>(&svraddr), &sasize) != SOCKET_ERROR)
         {
             ::_sntprintf_s(m_host.data(), m_host.size(), _TRUNCATE, _T("%u.%u.%u.%u"),
                            static_cast<unsigned int>(svraddr.sin_addr.S_un.S_un_b.s_b1),
@@ -339,13 +339,13 @@ ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
         {
             ::_tcscpy_s(m_host.data(), m_host.size(), sz_L1.data());
             m_port = 0;
-        };
+        }
     }
 }
 
 // adzm - 2010-07 - Extended clipboard
 ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, LPTSTR host, int port)
-    : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
+    : fis{ nullptr }, zis{ nullptr }, zstdis{ nullptr }, m_clipboard(ClipboardSettings::defaultViewerCaps)
 {
     Init(pAppLocal);
     if (m_opts->autoDetect)
@@ -366,7 +366,7 @@ bool GetRealOSVersion(OSVERSIONINFOW& osInfo)
     if (!hMod)
         return false;
 
-    RtlGetVersionPtr fxPtr = (RtlGetVersionPtr)::GetProcAddress(hMod, "RtlGetVersion");
+    RtlGetVersionPtr fxPtr = reinterpret_cast<RtlGetVersionPtr>(::GetProcAddress(hMod, "RtlGetVersion"));
     if (!fxPtr)
         return false;
 
@@ -382,7 +382,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     m_supportsUnicodeTextChat = false;
     Pressed_Cancel = false;
     saved_set = false;
-    m_hwndcn = 0;
+    m_hwndcn = nullptr;
     m_desktopName = nullptr;
     m_desktopName_viewonly = nullptr;
     m_serverName[0] = '\0';
@@ -489,7 +489,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     kbitsPerSecond = 0;
     avg_kbitsPerSecond = 0;
     m_lLastChangeTimeTimeout = 0;
-    m_lLastChangeTime = timeGetTime();
+    m_lLastChangeTime = static_cast<int>(timeGetTime());
     // timeGetTime Fisr time switch is unstable... wait 30 seconds
     // 0 because we want the first encoding switching to occur quickly
     // (in Auto mode, ZRLE is used: pointless over a LAN)
@@ -598,13 +598,13 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     m_bClosedByUser = false;
     m_bReachedAuth = false;
     m_server_wants_keepalives = false;
-    hbmToolbig = (HBITMAP)::LoadImage(m_hInstResDLL, _T("tlbarbig.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS);
+    hbmToolbig = reinterpret_cast<HBITMAP>(::LoadImage(m_hInstResDLL, _T("tlbarbig.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS));
     hbmToolsmall =
         (HBITMAP)::LoadImage(m_hInstResDLL, _T("tlbarsmall.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS);
     hbmToolbigX =
         (HBITMAP)::LoadImage(m_hInstResDLL, _T("tlbarbigx.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS);
     hbmToolsmallX =
-        (HBITMAP)::LoadImage(m_hInstResDLL, _T("tlbarsmallx.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS);
+        reinterpret_cast<HBITMAP>(::LoadImage(m_hInstResDLL, _T("tlbarsmallx.bmp"), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_LOADMAP3DCOLORS));
     rcth = nullptr;
 
     // adzm - 2010-07 - Extended clipboard
@@ -629,7 +629,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     m_fPluginStreamingOut = false;
 
     //adzm 2010-10
-    m_PendingMouseMove.dwMinimumMouseMoveInterval = m_opts->m_throttleMouse;
+    m_PendingMouseMove.dwMinimumMouseMoveInterval = static_cast<DWORD>(m_opts->m_throttleMouse);
     directx_used = false;
     directx_output = new ViewerDirectxClass;
 #ifdef _Gii
@@ -660,7 +660,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
         if (hShcore)
         {
             // GetDpiForMonitor, Windows 8.1 [desktop apps only]
-            getDpiForMonitor = (PFN_GetDpiForMonitor)::GetProcAddress(hShcore, "GetDpiForMonitor");
+            getDpiForMonitor = reinterpret_cast<PFN_GetDpiForMonitor>(::GetProcAddress(hShcore, "GetDpiForMonitor"));
         }
     }
 
@@ -687,7 +687,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     }
     else
     {
-        m_Dpi = ::GetDeviceCaps(::GetDC(m_hwndMain), LOGPIXELSX);
+        m_Dpi = static_cast<UINT>(::GetDeviceCaps(::GetDC(m_hwndMain), LOGPIXELSX));
     }
     if (hShcore)
     {
@@ -704,7 +704,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
     adjustWindowRectExForDpi = nullptr;
     if (hUser32In)
     {
-        adjustWindowRectExForDpi = (PFN_AdjustWindowRectExForDpi)::GetProcAddress(hUser32In, "AdjustWindowRectExForDpi");
+        adjustWindowRectExForDpi = reinterpret_cast<PFN_AdjustWindowRectExForDpi>(::GetProcAddress(hUser32In, "AdjustWindowRectExForDpi"));
     }
 }
 
@@ -712,7 +712,7 @@ void ClientConnection::Init(VNCviewerApp* pAppLocal)
 bool ClientConnection::SetSendTimeout(const int msecs)
 {
     int timeout = msecs < 0 ? m_opts->m_FTTimeout * 1000 : msecs;
-    if (setsockopt(m_sock, SOL_SOCKET, SO_SNDTIMEO, (char*)&timeout, sizeof(timeout)) == SOCKET_ERROR)
+    if (setsockopt(m_sock, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<char*>(&timeout), sizeof(timeout)) == SOCKET_ERROR)
     {
         return false;
     }
@@ -722,7 +722,7 @@ bool ClientConnection::SetSendTimeout(const int msecs)
 bool ClientConnection::SetRecvTimeout(const int msecs)
 {
     int timeout = msecs < 0 ? m_opts->m_FTTimeout * 1000 : msecs;
-    if (setsockopt(m_sock, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout)) == SOCKET_ERROR)
+    if (setsockopt(m_sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<char*>(&timeout), sizeof(timeout)) == SOCKET_ERROR)
     {
         return false;
     }
@@ -929,7 +929,7 @@ void ClientConnection::DoConnection(bool reconnect)
     vnclog.Print(2, _T("Connection initialized (session %p, reconnect %d, retry budget %d)\n"), this, reconnect, reconnectcounter);
 
     havetobekilled = false;
-    ;
+    
 }
 
 DWORD WINAPI ReconnectThreadProc(const LPVOID lpParameter)
@@ -1043,7 +1043,7 @@ HWND ClientConnection::GTGBS_ShowConnectWindow()
     }
     m_statusThread = nullptr;
     m_statusThread =
-        ::CreateThread(nullptr, 0, (LPTHREAD_START_ROUTINE)ClientConnection::GTGBS_ShowStatusWindow, (LPVOID)this, 0, &threadID);
+        ::CreateThread(nullptr, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(ClientConnection::GTGBS_ShowStatusWindow), reinterpret_cast<LPVOID>(this), 0, &threadID);
     if (m_statusThread)
     {
         ::ResumeThread(m_statusThread);
@@ -1052,7 +1052,7 @@ HWND ClientConnection::GTGBS_ShowConnectWindow()
     {
         ::Sleep(100);
     }
-    return (HWND)0;
+    return static_cast<HWND>(nullptr);
 }
 
 ////////////////////////////////////////////////////////
@@ -1186,11 +1186,11 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
 
         tbab.hInst = m_hInstResDLL;
         tbab.nID = IDB_BITMAPl;
-        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab));
+        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, reinterpret_cast<LPARAM>(&tbab)));
         RECT tbrect;
         RECT wrect;
         RECT trect;
-        ::SendMessage(m_hwndTB, TB_SETROWS, (WPARAM)MAKEWPARAM(2, true), (LPARAM)(LPRECT)(&trect));
+        ::SendMessage(m_hwndTB, TB_SETROWS, static_cast<WPARAM>(MAKEWPARAM(2, true)), reinterpret_cast<LPARAM>(static_cast<LPRECT>(&trect)));
 
         ::GetClientRect(m_hwndTB, &tbrect);
         ::GetClientRect(m_hwndTBwin, &wrect);
@@ -1200,8 +1200,8 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
 
         // 6 May 2008 jdp make topmost so they display in fullscreen mode
         ::SetWindowPos(m_hwndTT, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        DWORD buttonWidth = LOWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, (WPARAM)0, (LPARAM)0));
-        DWORD buttonHeight = HIWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, (WPARAM)0, (LPARAM)0));
+        DWORD buttonWidth = LOWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, static_cast<WPARAM>(0), static_cast<LPARAM>(0)));
+        DWORD buttonHeight = HIWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, static_cast<WPARAM>(0), static_cast<LPARAM>(0)));
 
         for (row = 0; row < 1; ++row)
             for (col = 0; col < nr_buttons; ++col)
@@ -1211,13 +1211,13 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = (LPTSTR)szTips[id++];
-                ti.rect.left = col * buttonWidth;
-                ti.rect.top = row * buttonHeight;
-                ti.rect.right = ti.rect.left + buttonWidth;
-                ti.rect.bottom = ti.rect.top + buttonHeight;
+                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.rect.left = static_cast<LONG>(col * buttonWidth);
+                ti.rect.top = static_cast<LONG>(row * buttonHeight);
+                ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);
+                ti.rect.bottom = static_cast<LONG>(ti.rect.top + buttonHeight);
 
-                ::SendMessage(m_hwndTT, TTM_ADDTOOL, 0, (LPARAM)(LPTOOLINFO)&ti);
+                ::SendMessage(m_hwndTT, TTM_ADDTOOL, 0, reinterpret_cast<LPARAM>(reinterpret_cast<LPTOOLINFO>(&ti)));
             }
         ::SendMessage(m_hwndTB, TB_SETTOOLTIPS, (WPARAM)(HWND)m_hwndTT, (LPARAM)0);
         ::SendMessage(m_hwndTT, TTM_SETTIPBKCOLOR, (WPARAM)(COLORREF)0x00404040, (LPARAM)0);
@@ -1284,11 +1284,11 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
 
         tbab.hInst = m_hInstResDLL;
         tbab.nID = IDB_BITMAPl;
-        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab));
+        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, reinterpret_cast<LPARAM>(&tbab)));
         RECT tbrect;
         RECT wrect;
         RECT trect;
-        ::SendMessage(m_hwndTB, TB_SETROWS, (WPARAM)MAKEWPARAM(2, true), (LPARAM)(LPRECT)(&trect));
+        ::SendMessage(m_hwndTB, TB_SETROWS, static_cast<WPARAM>(MAKEWPARAM(2, true)), reinterpret_cast<LPARAM>(static_cast<LPRECT>(&trect)));
 
         ::GetClientRect(m_hwndTB, &tbrect);
         ::GetClientRect(m_hwndTBwin, &wrect);
@@ -1299,8 +1299,8 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
         // 6 May 2008 jdp make topmost so they display in fullscreen mode
         ::SetWindowPos(m_hwndTT, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
-        DWORD buttonWidth = LOWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, (WPARAM)0, (LPARAM)0));
-        DWORD buttonHeight = HIWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, (WPARAM)0, (LPARAM)0));
+        DWORD buttonWidth = LOWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, static_cast<WPARAM>(0), static_cast<LPARAM>(0)));
+        DWORD buttonHeight = HIWORD(::SendMessage(m_hwndTB, TB_GETBUTTONSIZE, static_cast<WPARAM>(0), static_cast<LPARAM>(0)));
 
         for (row = 0; row < 1; ++row)
             for (col = 0; col < nr_buttons; ++col)
@@ -1310,13 +1310,13 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = (LPTSTR)szTips[id++];
-                ti.rect.left = col * buttonWidth;
-                ti.rect.top = row * buttonHeight;
-                ti.rect.right = ti.rect.left + buttonWidth;
-                ti.rect.bottom = ti.rect.top + buttonHeight;
+                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.rect.left = static_cast<LONG>(col * buttonWidth);
+                ti.rect.top = static_cast<LONG>(row * buttonHeight);
+                ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);
+                ti.rect.bottom = static_cast<LONG>(ti.rect.top + buttonHeight);
 
-                ::SendMessage(m_hwndTT, TTM_ADDTOOL, 0, (LPARAM)(LPTOOLINFO)&ti);
+                ::SendMessage(m_hwndTT, TTM_ADDTOOL, 0, reinterpret_cast<LPARAM>(reinterpret_cast<LPTOOLINFO>(&ti)));
             }
         ::SendMessage(m_hwndTB, TB_SETTOOLTIPS, (WPARAM)(HWND)m_hwndTT, (LPARAM)0);
         ::SendMessage(m_hwndTT, TTM_SETTIPBKCOLOR, (WPARAM)(COLORREF)0x0000ff00, (LPARAM)0);
@@ -1378,8 +1378,8 @@ void ClientConnection::GTGBS_CreateToolbar()
         wndclass.hCursor = ::LoadCursor(hInstance, MAKEINTRESOURCE(IDC_DOTCURSOR));
     }
     //wndclass.hbrBackground	= (HBRUSH) GetStockObject(BLACK_BRUSH);
-    wndclass.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
-    wndclass.lpszMenuName = (const TCHAR*)nullptr;
+    wndclass.hbrBackground = reinterpret_cast<HBRUSH>((COLOR_BTNFACE + 1));
+    wndclass.lpszMenuName = static_cast<const TCHAR*>(nullptr);
     wndclass.lpszClassName = VWR_WND_CLASS_NAME;
 
     ::RegisterClass(&wndclass);
@@ -1394,7 +1394,7 @@ void ClientConnection::GTGBS_CreateToolbar()
         m_hwndMain,
         nullptr, // Menu handle
         m_hInstResDLL, nullptr);
-    helper::SafeSetWindowUserData(m_hwndTBwin, (LONG_PTR)this);
+    helper::SafeSetWindowUserData(m_hwndTBwin, reinterpret_cast<LONG_PTR>(this));
     ::ShowWindow(m_hwndTBwin, SW_HIDE);
     //////////////////////////////////////////////////
     if ((clr.right - clr.left) > 140 + 85 + 14 * 24)
@@ -1460,7 +1460,7 @@ void ClientConnection::GTGBS_CreateToolbar()
     for (int i{ 0 }; i < m_pMRU->NumItems(); ++i)
     {
         m_pMRU->GetItem(i, valname.data(), 255);
-        [[maybe_unused]] const int pos = static_cast<int>(::SendMessageW(m_logo_wnd, CB_ADDSTRING, 0, (LPARAM)valname.data()));
+        [[maybe_unused]] const int pos = static_cast<int>(::SendMessageW(m_logo_wnd, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(valname.data())));
     }
     ::SendMessage(m_logo_wnd, CB_SETCURSEL, 0, 0);
     if (m_pMRU)
@@ -1503,7 +1503,7 @@ void ClientConnection::CreateDisplay()
     }
     //wndclass.hbrBackground	= (HBRUSH) GetStockObject(BLACK_BRUSH);
     wndclass.hbrBackground = nullptr; //(HBRUSH)(COLOR_WINDOW+1);
-    wndclass.lpszMenuName = (const TCHAR*)nullptr;
+    wndclass.lpszMenuName = static_cast<const TCHAR*>(nullptr);
     wndclass.lpszClassName = VWR_WND_CLASS_NAME_VIEWER;
 
     ::RegisterClass(&wndclass);
@@ -1521,7 +1521,7 @@ void ClientConnection::CreateDisplay()
     //adzm 2009-06-21 - let's not show until connected.
     ::SetTimer(m_hwndcn, m_fullupdate_timer, 30000, nullptr);
     // record which client created this window
-    helper::SafeSetWindowUserData(m_hwndcn, (LONG_PTR)this);
+    helper::SafeSetWindowUserData(m_hwndcn, reinterpret_cast<LONG_PTR>(this));
 
     //	SendMessage(m_hwnd,WM_CREATE,0,0);
 
@@ -1535,7 +1535,7 @@ void ClientConnection::CreateDisplay()
         vnclog.Print(3, _T("Palette-based display - %d entries, %d reserved\n"), ::GetDeviceCaps(m_hBitmapDC, SIZEPALETTE),
                      ::GetDeviceCaps(m_hBitmapDC, NUMRESERVED));
         std::array<BYTE, sizeof(LOGPALETTE) + 216 * sizeof(PALETTEENTRY)> buf;
-        LOGPALETTE* plp = (LOGPALETTE*)buf.data();
+        LOGPALETTE* plp = reinterpret_cast<LOGPALETTE*>(buf.data());
         int pepos{ 0 };
         for (int r{ 5 }; r >= 0; --r)
         {
@@ -1775,7 +1775,7 @@ void ClientConnection::UpdateMenuItems()
 
     if (m_hwndTB)
     {
-        ::SendMessage(m_hwndTB, TB_ENABLEBUTTON, (WPARAM)ID_BUTTON_TYPECLIP, MAKELONG(!m_opts->m_ViewOnly, 0));
+        ::SendMessage(m_hwndTB, TB_ENABLEBUTTON, static_cast<WPARAM>(ID_BUTTON_TYPECLIP), MAKELONG(!m_opts->m_ViewOnly, 0));
     }
 
     // display menu
@@ -3072,19 +3072,19 @@ void ClientConnection::Connect()
                     {
                     case AF_INET:
                         IsIpv4 = true;
-                        pIpv4Addr = (struct sockaddr_in*)p->ai_addr;
+                        pIpv4Addr = reinterpret_cast<struct sockaddr_in*>(p->ai_addr);
                         std::memcpy(&Ipv4Addr, pIpv4Addr, sizeof(Ipv4Addr));
                         Ipv4Addr.sin_family = AF_INET;
                         Ipv4Addr.sin_port = htons(m_port);
                         break;
                     case AF_INET6:
                         IsIpv6 = true;
-                        pIpv6Addr = (struct sockaddr_in6*)p->ai_addr;
+                        pIpv6Addr = reinterpret_cast<struct sockaddr_in6*>(p->ai_addr);
                         std::memcpy(&Ipv6Addr, pIpv6Addr, sizeof(Ipv6Addr));
                         Ipv6Addr.sin6_family = AF_INET6;
                         Ipv6Addr.sin6_port = htons(m_port);
 
-                        sockaddr_ip = (LPSOCKADDR)p->ai_addr;
+                        sockaddr_ip = reinterpret_cast<LPSOCKADDR>(p->ai_addr);
                         ipbufferlength = 46;
                         std::memset(ipstringbuffer.data(), 0, 46);
                         ::WSAAddressToStringA(sockaddr_ip, static_cast<DWORD>(p->ai_addrlen), nullptr, ipstringbuffer.data(),
@@ -5595,7 +5595,7 @@ void ClientConnection::AuthMsLogonII()
         vncEncryptPasswdMs(m_encPasswdMs.data(), passwd.data());
         ::strcpy_s(m_ms_user.data(), m_ms_user.size(), user.data());
     }
-    else if (std::strlen((const char*)m_encPasswdMs.data()) > 0)
+    else if (std::strlen(reinterpret_cast<const char*>(m_encPasswdMs.data())) > 0)
     {
         char* pw = vncDecryptPasswdMs(m_encPasswdMs.data());
         ::strcpy_s(passwd.data(), passwd.size(), pw);
@@ -5702,7 +5702,7 @@ void ClientConnection::AuthMsLogonI()
             ::strcpy_s(user.data(), 256, m_cmdlnUser.data());
         }
     }
-    else if (std::strlen((const char*)m_encPasswd.data()) > 0)
+    else if (std::strlen(reinterpret_cast<const char*>(m_encPasswd.data())) > 0)
     {
         char* pw = vncDecryptPasswd(m_encPasswd.data());
         ::strcpy_s(passwd.data(), passwd.size(), pw);
@@ -6476,8 +6476,8 @@ void ClientConnection::SizeWindow(const bool noPosChange, const bool noSizeChang
             ::SetRect(&testrect, 0, 0, uni_screenWidth, uni_screenHeight);
             if (adjustWindowRectExForDpi)
             {
-                adjustWindowRectExForDpi(&testrect, ::GetWindowLong(m_hwndMain, GWL_STYLE) & ~WS_VSCROLL & ~WS_HSCROLL, FALSE,
-                                         ::GetWindowLong(m_hwndMain, GWL_EXSTYLE), m_Dpi);
+                adjustWindowRectExForDpi(&testrect, ::GetWindowLong(m_hwndMain, GWL_STYLE) & static_cast<DWORD>(~WS_VSCROLL & ~WS_HSCROLL), FALSE,
+                                         static_cast<DWORD>(::GetWindowLong(m_hwndMain, GWL_EXSTYLE)), m_Dpi);
             }
             else
             {
@@ -6556,8 +6556,8 @@ void ClientConnection::SizeWindow(const bool noPosChange, const bool noSizeChang
 
     if (adjustWindowRectExForDpi)
     {
-        adjustWindowRectExForDpi(&fullwinrect, ::GetWindowLong(m_hwndcn, GWL_STYLE) & ~WS_VSCROLL & ~WS_HSCROLL, FALSE,
-                                 ::GetWindowLong(m_hwndcn, GWL_EXSTYLE), m_Dpi);
+        adjustWindowRectExForDpi(&fullwinrect, ::GetWindowLong(m_hwndcn, GWL_STYLE) & static_cast<DWORD>(~WS_VSCROLL & ~WS_HSCROLL), FALSE,
+                                 static_cast<DWORD>(::GetWindowLong(m_hwndcn, GWL_EXSTYLE)), m_Dpi);
     }
     else
     {
@@ -6585,8 +6585,8 @@ void ClientConnection::SizeWindow(const bool noPosChange, const bool noSizeChang
     // Hauptfenster positionieren
     if (adjustWindowRectExForDpi)
     {
-        adjustWindowRectExForDpi(&fullwinrect, ::GetWindowLong(m_hwndMain, GWL_STYLE) & ~WS_VSCROLL & ~WS_HSCROLL, FALSE,
-                                 ::GetWindowLong(m_hwndMain, GWL_EXSTYLE), m_Dpi);
+        adjustWindowRectExForDpi(&fullwinrect, ::GetWindowLong(m_hwndMain, GWL_STYLE) & static_cast<DWORD>(~WS_VSCROLL & ~WS_HSCROLL), FALSE,
+                                 static_cast<DWORD>(::GetWindowLong(m_hwndMain, GWL_EXSTYLE)), m_Dpi);
     }
     else
     {
@@ -6839,7 +6839,7 @@ void ClientConnection::SetFormatAndEncodings()
     spf.format.greenMax = Swap16IfLE(spf.format.greenMax);
     spf.format.blueMax = Swap16IfLE(spf.format.blueMax);
 
-    WriteExactQueue((char*)&spf, sz_rfbSetPixelFormatMsg, rfbSetPixelFormat);
+    WriteExactQueue(reinterpret_cast<char*>(&spf), sz_rfbSetPixelFormatMsg, rfbSetPixelFormat);
 
     // The number of bytes required to hold at least one pixel.
     m_minPixelBytes = (m_myFormat.bitsPerPixel + 7) >> 3;
@@ -6847,8 +6847,8 @@ void ClientConnection::SetFormatAndEncodings()
     // Set encodings
     char buf[sz_rfbSetEncodingsMsg + MAX_ENCODINGS * 4];
 
-    rfbSetEncodingsMsg* se = (rfbSetEncodingsMsg*)buf;
-    CARD32* encs = (CARD32*)(&buf[sz_rfbSetEncodingsMsg]);
+    rfbSetEncodingsMsg* se = reinterpret_cast<rfbSetEncodingsMsg*>(buf);
+    CARD32* encs = reinterpret_cast<CARD32*>((&buf[sz_rfbSetEncodingsMsg]));
     se->type = rfbSetEncodings;
     se->nEncodings = 0;
 
@@ -6918,7 +6918,7 @@ void ClientConnection::SetFormatAndEncodings()
     // desirable!
     for (i = LASTENCODING; i >= rfbEncodingRaw; --i)
     {
-        if (m_opts->m_UseEnc[i] &&
+        if (m_opts->m_UseEnc[static_cast<unsigned long long>(i)] &&
             (preferred_encodings.end() == std::find(preferred_encodings.begin(), preferred_encodings.end(), i)))
         {
             preferred_encodings.push_back(i);
@@ -6936,13 +6936,13 @@ void ClientConnection::SetFormatAndEncodings()
             useCompressLevel = true;
         }
 
-        encs[se->nEncodings++] = Swap32IfLE(*it);
+        encs[se->nEncodings++] = static_cast<unsigned int>(Swap32IfLE(*it));
     }
 
     // Tight - Request desired compression level if applicable
     if (useCompressLevel && m_opts->m_useCompressLevel && (m_opts->m_compressLevel >= 0) && (m_opts->m_compressLevel <= 9))
     {
-        encs[se->nEncodings++] = Swap32IfLE(rfbEncodingCompressLevel0 + m_opts->m_compressLevel);
+        encs[se->nEncodings++] = Swap32IfLE(rfbEncodingCompressLevel0 + static_cast<unsigned int>(m_opts->m_compressLevel));
     }
 
     // Tight - Request cursor shape updates if enabled by user
@@ -6959,7 +6959,7 @@ void ClientConnection::SetFormatAndEncodings()
     // Tight - Request JPEG quality level if JPEG compression was enabled by user
     if (m_opts->m_enableJpegCompression && (m_opts->m_jpegQualityLevel >= 0) && (m_opts->m_jpegQualityLevel <= 9))
     {
-        encs[se->nEncodings++] = Swap32IfLE(rfbEncodingQualityLevel0 + m_opts->m_jpegQualityLevel);
+        encs[se->nEncodings++] = Swap32IfLE(rfbEncodingQualityLevel0 + static_cast<unsigned int>(m_opts->m_jpegQualityLevel));
     }
 
     // Modif sf@2002
@@ -7013,7 +7013,7 @@ void ClientConnection::SetFormatAndEncodings()
     se->nEncodings = Swap16IfLE(se->nEncodings);
     // WriteExact((char *)buf, len);
 
-    WriteExact((char*)buf, sz_rfbSetEncodingsMsg + sizeof(CARD32) * nEncodings, rfbSetEncodings);
+    WriteExact(reinterpret_cast<char*>(buf), static_cast<int>(sz_rfbSetEncodingsMsg + sizeof(CARD32) * nEncodings), rfbSetEncodings);
 }
 void ClientConnection::Createdib()
 {
@@ -7035,9 +7035,9 @@ void ClientConnection::Createdib()
     bi.bmiHeader.biWidth = m_si.framebufferWidth;
     bi.bmiHeader.biHeight = -m_si.framebufferHeight;
     bi.bmiHeader.biCompression = (m_myFormat.bitsPerPixel > 8) ? BI_BITFIELDS : BI_RGB;
-    bi.mask.red = (CARD32)m_myFormat.redMax << m_myFormat.redShift;
-    bi.mask.green = (CARD32)m_myFormat.greenMax << m_myFormat.greenShift;
-    bi.mask.blue = (CARD32)m_myFormat.blueMax << m_myFormat.blueShift;
+    bi.mask.red = static_cast<CARD32>(m_myFormat.redMax) << m_myFormat.redShift;
+    bi.mask.green = static_cast<CARD32>(m_myFormat.greenMax) << m_myFormat.greenShift;
+    bi.mask.blue = static_cast<CARD32>(m_myFormat.blueMax) << m_myFormat.blueShift;
 
     if (directx_used)
     {
@@ -7056,13 +7056,13 @@ void ClientConnection::Createdib()
         m_membitmap = nullptr;
     }
     m_hmemdc = ::CreateCompatibleDC(m_hBitmapDC);
-    m_membitmap = ::CreateDIBSection(m_hmemdc, (BITMAPINFO*)&bi.bmiHeader, iUsage, &m_DIBbits, nullptr, 0);
+    m_membitmap = ::CreateDIBSection(m_hmemdc, reinterpret_cast<BITMAPINFO*>(&bi.bmiHeader), iUsage, &m_DIBbits, nullptr, 0);
     if (!m_DIBbits)
     {
         vnclog.Print(0, _T("CreateDIBSection failed\n"));
         throw ErrorException(L"CreateDIBSection failed");
     }
-    std::memset((char*)m_DIBbits, 128, bi.bmiHeader.biSizeImage);
+    std::memset(reinterpret_cast<char*>(m_DIBbits), 128, bi.bmiHeader.biSizeImage);
 
     {
         ObjectSelector bb(m_hmemdc, m_membitmap);
@@ -7076,11 +7076,11 @@ void ClientConnection::Createdib()
             std::array<Colour, 256U> rgbQ;
             for (int i{ 0 }; i < (1 << (m_myFormat.depth)); ++i)
             {
-                rgbQ[i].b =
+                rgbQ[static_cast<unsigned long long>(i)].b =
                     ((((i >> m_myFormat.blueShift) & m_myFormat.blueMax) * 65535) + m_myFormat.blueMax / 2) / m_myFormat.blueMax;
-                rgbQ[i].g = ((((i >> m_myFormat.greenShift) & m_myFormat.greenMax) * 65535) + m_myFormat.greenMax / 2) /
+                rgbQ[static_cast<unsigned long long>(i)].g = ((((i >> m_myFormat.greenShift) & m_myFormat.greenMax) * 65535) + m_myFormat.greenMax / 2) /
                             m_myFormat.greenMax;
-                rgbQ[i].r =
+                rgbQ[static_cast<unsigned long long>(i)].r =
                     ((((i >> m_myFormat.redShift) & m_myFormat.redMax) * 65535) + m_myFormat.redMax / 2) / m_myFormat.redMax;
             }
 
@@ -7105,7 +7105,7 @@ void ClientConnection::Createdib()
                 Pitch += 4 - Pitch % 4;
             }
 
-            m_DIBbitsCache = new BYTE[Pitch * m_si.framebufferHeight];
+            m_DIBbitsCache = new BYTE[static_cast<unsigned long long>(Pitch * m_si.framebufferHeight)];
             vnclog.Print(0, _T("Cache: Cache buffer bitmap creation\n"));
         }
     }
@@ -7117,9 +7117,9 @@ void ClientConnection::Createdib()
             if (directx_output->m_directxformat.bitsPerPixel == m_myFormat.bitsPerPixel)
             {
                 directx_used = true;
-                m_myFormat.redShift = (CARD8)directx_output->m_directxformat.redShift;
-                m_myFormat.greenShift = (CARD8)directx_output->m_directxformat.greenShift;
-                m_myFormat.blueShift = (CARD8)directx_output->m_directxformat.blueShift;
+                m_myFormat.redShift = static_cast<CARD8>(directx_output->m_directxformat.redShift);
+                m_myFormat.greenShift = static_cast<CARD8>(directx_output->m_directxformat.greenShift);
+                m_myFormat.blueShift = static_cast<CARD8>(directx_output->m_directxformat.blueShift);
 
                 if (m_membitmap != nullptr)
                 {
@@ -7387,7 +7387,7 @@ ClientConnection::~ClientConnection()
     {
         delete[] m_zlibbuf;
     }
-    if (m_hwndTBwin != 0)
+    if (m_hwndTBwin != nullptr)
     {
         ::DestroyWindow(m_hwndTBwin);
     }
@@ -7560,7 +7560,7 @@ inline bool ClientConnection::ProcessPointerEvent(int x, int y, DWORD keyflags, 
             {
                 // Triggered an emulate; remove left and right buttons, put
                 // in middle one.
-                DWORD emulatekeys = keyflags & ~(MK_LBUTTON | MK_RBUTTON);
+                DWORD emulatekeys = keyflags & static_cast<DWORD>(~(MK_LBUTTON | MK_RBUTTON));
                 emulatekeys |= MK_MBUTTON;
                 SubProcessPointerEvent(x, y, emulatekeys);
 
@@ -7591,7 +7591,7 @@ inline bool ClientConnection::ProcessPointerEvent(int x, int y, DWORD keyflags, 
             else
             {
                 // keep emulating.
-                DWORD emulatekeys = keyflags & ~(MK_LBUTTON | MK_RBUTTON);
+                DWORD emulatekeys = keyflags & static_cast<DWORD>(~(MK_LBUTTON | MK_RBUTTON));
                 emulatekeys |= MK_MBUTTON;
                 SubProcessPointerEvent(x, y, emulatekeys);
             }
@@ -7762,7 +7762,7 @@ inline void ClientConnection::SubProcessPointerEvent(const int x, const int y, c
         {
             e.Report();
         }
-        ::PostMessage(m_hwndMain, WM_CLOSE, reconnectcounter, 1);
+        ::PostMessage(m_hwndMain, WM_CLOSE, static_cast<WPARAM>(reconnectcounter), 1);
     }
 }
 
@@ -7820,8 +7820,8 @@ void ClientConnection::SendWheelEvent(const bool precise, const unsigned axis, c
         // A cached position can lie beyond an edge after a framebuffer resize.
         int x = maximum(0, minimum(oldPointerX, static_cast<int>(m_si.framebufferWidth) - 1));
         int y = maximum(0, minimum(oldPointerY, static_cast<int>(m_si.framebufferHeight) - 1));
-        rfbHighResolutionWheelMsg msg = MakeHighResolutionWheel(axis, delta, x, y);
-        WriteExactQueue_timeout((char*)&msg, sz_rfbHighResolutionWheelMsg, rfbHighResolutionWheel, 5);
+        rfbHighResolutionWheelMsg msg = MakeHighResolutionWheel(axis, delta, static_cast<unsigned int>(x), static_cast<unsigned int>(y));
+        WriteExactQueue_timeout(reinterpret_cast<char*>(&msg), sz_rfbHighResolutionWheelMsg, rfbHighResolutionWheel, 5);
     }
     else
     {
@@ -7875,7 +7875,7 @@ inline void ClientConnection::SendPointerEvent(int x, int y, int buttonMask)
     pe.x = Swap16IfLE(x);
     pe.y = Swap16IfLE(y);
     //adzm 2010-09
-    WriteExactQueue_timeout((char*)&pe, sz_rfbPointerEventMsg, rfbPointerEvent, 5); // sf@2002 - For DSM Plugin
+    WriteExactQueue_timeout(reinterpret_cast<char*>(&pe), sz_rfbPointerEventMsg, rfbPointerEvent, 5); // sf@2002 - For DSM Plugin
 }
 
 //
@@ -7933,14 +7933,14 @@ inline void ClientConnection::ProcessKeyEvent(const int virtKey, const DWORD key
             {
                 e.Report();
             }
-            ::PostMessage(m_hwndMain, WM_CLOSE, reconnectcounter, 1);
+            ::PostMessage(m_hwndMain, WM_CLOSE, static_cast<WPARAM>(reconnectcounter), 1);
         }
     }
     else
     {
         try
         {
-            KeyActionSpec kas = m_keymapJap->PCtoX(virtKey, keyData);
+            KeyActionSpec kas = m_keymapJap->PCtoX(static_cast<UINT>(virtKey), keyData);
 
             if (kas.releaseModifiers & KEYMAP_LCONTROL)
             {
@@ -8024,7 +8024,7 @@ inline void ClientConnection::SendKeyEvent(CARD32 key, bool down)
     ke.down = down ? 1 : 0;
     ke.key = Swap32IfLE(key);
     //adzm 2010-09
-    WriteExactQueue_timeout((char*)&ke, sz_rfbKeyEventMsg, rfbKeyEvent, 5);
+    WriteExactQueue_timeout(reinterpret_cast<char*>(&ke), sz_rfbKeyEventMsg, rfbKeyEvent, 5);
 }
 
 //
@@ -8176,7 +8176,7 @@ void ClientConnection::SendClientCutText(char* const str, const int len)
     std::wstring strStrW;
     if (nWideLen > 0)
     {
-        wchar_t* wideStr = new wchar_t[nWideLen];
+        wchar_t* wideStr = new wchar_t[static_cast<unsigned long long>(nWideLen)];
         ::MultiByteToWideChar(CP_ACP, 0, str, -1, wideStr, nWideLen);
         strStrW = wideStr;
         delete[] wideStr;
@@ -8199,9 +8199,9 @@ void ClientConnection::SendClientCutText(char* const str, const int len)
     std::memset(&cct, 0, sizeof(cct));
 
     cct.type = rfbClientCutText;
-    cct.length = Swap32IfLE(len);
+    cct.length = static_cast<unsigned int>(Swap32IfLE(len));
     //adzm 2010-09
-    WriteExactQueue((char*)&cct, sz_rfbClientCutTextMsg, rfbClientCutText);
+    WriteExactQueue(reinterpret_cast<char*>(&cct), sz_rfbClientCutTextMsg, rfbClientCutText);
     WriteExact(str, len);
     vnclog.Print(6, _T("Sent %d bytes of clipboard\n"), len);
 }
@@ -8242,7 +8242,7 @@ inline void ClientConnection::DoBlit()
             */
             // adzm - 2010-07 - Works better this way
             ::FillRect(hdc, &ps.rcPaint, ::GetSysColorBrush(COLOR_DESKTOP));
-            ::Sleep(m_pApp->m_options.m_delay);
+            ::Sleep(static_cast<DWORD>(m_pApp->m_options.m_delay));
         }
 
         if (m_opts->m_scaling || (m_opts->m_Directx && !m_opts->m_showExtend))
@@ -8431,7 +8431,7 @@ void* ClientConnection::run_undetached(void* const arg)
     // Auto-trigger file transfer for headless -uploadlocal/-uploadremote mode
     if ((m_opts->m_szUploadLocal[0U] != L'\0') && (m_opts->m_szUploadRemote[0U] != L'\0') && m_fServerKnowsFileTransfer)
     {
-        ::PostMessage(m_hwndMain, WM_SYSCOMMAND, (WPARAM)ID_FILETRANSFER, 0);
+        ::PostMessage(m_hwndMain, WM_SYSCOMMAND, static_cast<WPARAM>(ID_FILETRANSFER), 0);
     }
 
     // sf@2002 - Attempt to speed up the thing
@@ -8475,7 +8475,7 @@ void* ClientConnection::run_undetached(void* const arg)
                     // Read the additional type char sent by the DSM Plugin (server)
                     // We need it to know the type of rfb message that follows
                     // because we can't see the type inside the transformed rfb message.
-                    ReadExact((char*)&msgType, sizeof(msgType));
+                    ReadExact(reinterpret_cast<char*>(&msgType), sizeof(msgType));
                     // adzm 2010-09
                     if (m_pPluginInterface || m_fPluginStreamingIn)
                     {
@@ -8551,7 +8551,7 @@ void* ClientConnection::run_undetached(void* const arg)
                 // Xen VNC Proxy (xvp) - XVP_INIT / XVP_FAIL
                 case rfbXvp: {
                     rfbXvpMsg xvp;
-                    ReadExact(((char*)&xvp) + m_nTO, sz_rfbXvpMsg - m_nTO);
+                    ReadExact((reinterpret_cast<char*>(&xvp)) + m_nTO, sz_rfbXvpMsg - m_nTO);
                     if (xvp.code == rfbXvpInit)
                     {
                         m_fServerSupportsXvp = TRUE;
@@ -8576,7 +8576,7 @@ void* ClientConnection::run_undetached(void* const arg)
                         omni_mutex_lock l(m_bitmapdcMutex);
                         ClearCache();
                         rfbResizeFrameBufferMsg rsmsg;
-                        ReadExact(((char*)&rsmsg) + m_nTO, sz_rfbResizeFrameBufferMsg - m_nTO);
+                        ReadExact((reinterpret_cast<char*>(&rsmsg)) + m_nTO, sz_rfbResizeFrameBufferMsg - m_nTO);
 
                         m_si.framebufferWidth = Swap16IfLE(rsmsg.framebufferWidth);
                         m_si.framebufferHeight = Swap16IfLE(rsmsg.framebufferHeigth);
@@ -8606,7 +8606,7 @@ void* ClientConnection::run_undetached(void* const arg)
                     if (sz_rfbNotifyPluginStreamingMsg > 1)
                     {
                         rfbNotifyPluginStreamingMsg nspm;
-                        ReadExact(((char*)&nspm) + m_nTO, sz_rfbNotifyPluginStreamingMsg - m_nTO);
+                        ReadExact((reinterpret_cast<char*>(&nspm)) + m_nTO, sz_rfbNotifyPluginStreamingMsg - m_nTO);
                     }
                     m_fPluginStreamingIn = true;
                     ::PostMessage(m_hwndcn, WM_NOTIFYPLUGINSTREAMING, 0, 0);
@@ -8655,7 +8655,7 @@ void* ClientConnection::run_undetached(void* const arg)
                 return this;
             }
             m_bKillThread = true;
-            ::PostMessage(m_hwndMain, WM_CLOSE, reconnectcounter, 1);
+            ::PostMessage(m_hwndMain, WM_CLOSE, static_cast<WPARAM>(reconnectcounter), 1);
         }
         catch (rdr::Exception& e)
         {
@@ -8663,11 +8663,11 @@ void* ClientConnection::run_undetached(void* const arg)
             // the server closed the connection), not an error.
             if (std::strcmp(e.str(), "rdr::EndOfStream: read") == 0)
             {
-                vnclog.Print(3, _T("rdr::Exception (1): %hs\n"), (const char*)e.str());
+                vnclog.Print(3, _T("rdr::Exception (1): %hs\n"), reinterpret_cast<const char*>(e.str()));
             }
             else
             {
-                vnclog.Print(0, _T("rdr::Exception (1): %hs\n"), (const char*)e.str());
+                vnclog.Print(0, _T("rdr::Exception (1): %hs\n"), reinterpret_cast<const char*>(e.str()));
             }
             // m_pFileTransfer->m_fFileTransferRunning = false;
             // m_pTextChat->m_fTextChatRunning = false;
@@ -8703,7 +8703,7 @@ void* ClientConnection::run_undetached(void* const arg)
                 g_ConnectionLossAlreadyReported = true;
             }
             m_bKillThread = true;
-            ::PostMessage(m_hwndMain, WM_CLOSE, reconnectcounter, 1);
+            ::PostMessage(m_hwndMain, WM_CLOSE, static_cast<WPARAM>(reconnectcounter), 1);
         }
 
         if (m_autoReconnect > 0)
@@ -8752,7 +8752,7 @@ void ClientConnection::Internal_SendFramebufferUpdateRequest(int x, int y, int w
     fur.w = Swap16IfLE(w);
     fur.h = Swap16IfLE(h);
     fps.update();
-    WriteExact_timeout((char*)&fur, sz_rfbFramebufferUpdateRequestMsg, rfbFramebufferUpdateRequest, 5);
+    WriteExact_timeout(reinterpret_cast<char*>(&fur), sz_rfbFramebufferUpdateRequestMsg, rfbFramebufferUpdateRequest, 5);
 }
 
 void ClientConnection::HandleFramebufferUpdateRequest(const WPARAM wParam, const LPARAM lParam)
@@ -8787,11 +8787,11 @@ void ClientConnection::SendFramebufferUpdateRequest(const WPARAM requestType, co
 {
     if (bAsync)
     {
-        ::PostMessage(m_hwndcn, WM_REQUESTUPDATE, (WPARAM)requestType, (LPARAM)0);
+        ::PostMessage(m_hwndcn, WM_REQUESTUPDATE, static_cast<WPARAM>(requestType), static_cast<LPARAM>(0));
     }
     else
     {
-        ::SendMessage(m_hwndcn, WM_REQUESTUPDATE, (WPARAM)requestType, (LPARAM)0);
+        ::SendMessage(m_hwndcn, WM_REQUESTUPDATE, static_cast<WPARAM>(requestType), static_cast<LPARAM>(0));
     }
 }
 
@@ -8846,7 +8846,7 @@ void ClientConnection::Internal_SendAppropriateFramebufferUpdateRequest()
                     Pitch += 4 - Pitch % 4;
                 }
 
-                m_DIBbitsCache = new BYTE[Pitch * m_si.framebufferHeight];
+                m_DIBbitsCache = new BYTE[static_cast<unsigned long long>(Pitch * m_si.framebufferHeight)];
             }
             ClearCache();              // Clear the cache
             m_pendingCacheInit = true; // Order full update to synchronize both sides caches
@@ -8902,7 +8902,7 @@ bool ClientConnection::SendServerScale(const int nScale)
     ssc.type = rfbSetScale;
     ssc.scale = /*(unsigned short)*/ nScale;
 
-    WriteExact((char*)&ssc, sz_rfbSetScaleMsg, rfbSetScale);
+    WriteExact(reinterpret_cast<char*>(&ssc), sz_rfbSetScaleMsg, rfbSetScale);
 
     return true;
 }
@@ -8919,7 +8919,7 @@ bool ClientConnection::SendServerInput(const BOOL enabled)
     sim.type = rfbSetServerInput;
     sim.status = enabled;
 
-    WriteExact((char*)&sim, sz_rfbSetServerInputMsg, rfbSetServerInput);
+    WriteExact(reinterpret_cast<char*>(&sim), sz_rfbSetServerInputMsg, rfbSetServerInput);
 
     return true;
 }
@@ -8936,7 +8936,7 @@ bool ClientConnection::SendSetMonitor(int nbr)
     mm.nbr = nbr;
     if (nbrMonitors != 0)
     { //we need to receiev the number of monitor to be sure the server support the set
-        WriteExact_timeout((char*)&mm, sz_rfbMonitorMsg, rfbSetMonitor, 5);
+        WriteExact_timeout(reinterpret_cast<char*>(&mm), sz_rfbMonitorMsg, rfbSetMonitor, 5);
     }
     return true;
 }
@@ -8962,7 +8962,7 @@ bool ClientConnection::SendSW(int x, int y)
         sw.y = Swap16IfLE(y_scaled);
     }
 
-    WriteExact_timeout((char*)&sw, sz_rfbSetSWMsg, rfbSetSW, 5);
+    WriteExact_timeout(reinterpret_cast<char*>(&sw), sz_rfbSetSWMsg, rfbSetSW, 5);
     m_SWselect = false;
     return true;
 }
@@ -8987,7 +8987,7 @@ inline void ClientConnection::ReadScreenUpdate()
     fis->startTiming();
 
     rfbFramebufferUpdateMsg sut;
-    ReadExact(((char*)&sut) + m_nTO, sz_rfbFramebufferUpdateMsg - m_nTO);
+    ReadExact((reinterpret_cast<char*>(&sut)) + m_nTO, sz_rfbFramebufferUpdateMsg - m_nTO);
     sut.nRects = Swap16IfLE(sut.nRects);
     HRGN UpdateRegion = ::CreateRectRgn(0, 0, 0, 0);
     bool Recover_from_sync{ false };
@@ -8998,7 +8998,7 @@ inline void ClientConnection::ReadScreenUpdate()
     for (UINT iCurrentRect{ 0U }; iCurrentRect < sut.nRects; ++iCurrentRect)
     {
         rfbFramebufferUpdateRectHeader surh;
-        ReadExact((char*)&surh, sz_rfbFramebufferUpdateRectHeader);
+        ReadExact(reinterpret_cast<char*>(&surh), sz_rfbFramebufferUpdateRectHeader);
         surh.r.x = Swap16IfLE(surh.r.x);
         surh.r.y = Swap16IfLE(surh.r.y);
         surh.r.w = Swap16IfLE(surh.r.w);
@@ -9026,7 +9026,7 @@ inline void ClientConnection::ReadScreenUpdate()
         if ((surh.encoding == rfbEncodingZRLE) && bNeedVnc4Fix)
         {
             /* Discard Rect */
-            int length = fis->readU32();
+            int length = static_cast<int>(fis->readU32());
             zis->setUnderlying(fis, length);
             zis->reset();
             continue;
@@ -9063,11 +9063,11 @@ inline void ClientConnection::ReadScreenUpdate()
         {
             ExtDesktop = true;
             rfbExtDesktopSizeMsg edsHdr;
-            ReadExact((char*)&edsHdr, sz_rfbExtDesktopSizeMsg);
+            ReadExact(reinterpret_cast<char*>(&edsHdr), sz_rfbExtDesktopSizeMsg);
             rfbExtDesktopScreen eds;
             for (int i{ 0 }; i < edsHdr.numberOfScreens; ++i)
             {
-                ReadExact((char*)&eds, sz_rfbExtDesktopScreen);
+                ReadExact(reinterpret_cast<char*>(&eds), sz_rfbExtDesktopScreen);
             }
             if ((edsHdr.numberOfScreens == 1) && m_opts->m_GNOME)
             {
@@ -9168,12 +9168,12 @@ inline void ClientConnection::ReadScreenUpdate()
                 case rfbEncodingTight:
                 case rfbEncodingZlibHex: {
                     // Get the size of the rectangle data buffer
-                    ReadExact((char*)&(m_nReadSize), sizeof(CARD32));
-                    m_nReadSize = Swap32IfLE(m_nReadSize);
+                    ReadExact(reinterpret_cast<char*>(&(m_nReadSize)), sizeof(CARD32));
+                    m_nReadSize = static_cast<int>(Swap32IfLE(m_nReadSize));
                     // Read the whole  rect buffer and put the result in m_netbuf
                     CheckNetRectBufferSize(static_cast<int>((m_nReadSize)));
                     CheckBufferSize(static_cast<int>((m_nReadSize))); // sf@2003
-                    ReadExact((char*)(m_pNetRectBuf), static_cast<int>((m_nReadSize)));
+                    ReadExact(reinterpret_cast<char*>((m_pNetRectBuf)), static_cast<int>((m_nReadSize)));
                     // Tell the following ReadExact() function calls to Read Data from memory
                     m_nNetRectBufOffset = 0;
                     m_fReadFromNetRectBuf = true;
@@ -9195,8 +9195,8 @@ inline void ClientConnection::ReadScreenUpdate()
                     if ((m_minorVersion == 6) || (m_minorVersion == 4) || (m_minorVersion == 16) || (m_minorVersion == 14) ||
                         m_opts->m_oldplugin)
                     {
-                        ReadExact((char*)&(m_nZRLEReadSize), sizeof(CARD32));
-                        m_nZRLEReadSize = Swap32IfLE(m_nZRLEReadSize);
+                        ReadExact(reinterpret_cast<char*>(&(m_nZRLEReadSize)), sizeof(CARD32));
+                        m_nZRLEReadSize = static_cast<int>(Swap32IfLE(m_nZRLEReadSize));
                         if ((m_nZRLEReadSize < 0) || (m_nZRLEReadSize > 104857596))
                         {
                             throw ErrorException(L"Invalid compressed rectangle size.");
@@ -9204,14 +9204,14 @@ inline void ClientConnection::ReadScreenUpdate()
 
                         CheckZRLENetRectBufferSize(static_cast<int>((m_nZRLEReadSize)));
                         CheckBufferSize(static_cast<int>((m_nZRLEReadSize))); // sf@2003
-                        ReadExact((char*)(m_pZRLENetRectBuf), static_cast<int>((m_nZRLEReadSize)));
-                        fis->SetReadFromMemoryBuffer(m_nZRLEReadSize, (char*)(m_pZRLENetRectBuf));
+                        ReadExact(reinterpret_cast<char*>((m_pZRLENetRectBuf)), static_cast<int>((m_nZRLEReadSize)));
+                        fis->SetReadFromMemoryBuffer(m_nZRLEReadSize, reinterpret_cast<char*>((m_pZRLENetRectBuf)));
                     }
                     else
                     {
                         // Get the size of the rectangle data buffer
-                        ReadExact((char*)&(m_nZRLEReadSize), sizeof(CARD32));
-                        m_nZRLEReadSize = Swap32IfLE(m_nZRLEReadSize);
+                        ReadExact(reinterpret_cast<char*>(&(m_nZRLEReadSize)), sizeof(CARD32));
+                        m_nZRLEReadSize = static_cast<int>(Swap32IfLE(m_nZRLEReadSize));
                         if ((m_nZRLEReadSize < 0) || (m_nZRLEReadSize > 104857596))
                         {
                             throw ErrorException(L"Invalid compressed rectangle size.");
@@ -9220,11 +9220,11 @@ inline void ClientConnection::ReadScreenUpdate()
                         // Read the whole  rect buffer and put the result in m_netbuf
                         CheckZRLENetRectBufferSize(static_cast<int>((m_nZRLEReadSize)) + 4);
                         CheckBufferSize(static_cast<int>((m_nZRLEReadSize)) + 4); // sf@2003
-                        ReadExact((char*)(m_pZRLENetRectBuf + 4), static_cast<int>((m_nZRLEReadSize)));
+                        ReadExact(reinterpret_cast<char*>((m_pZRLENetRectBuf + 4)), static_cast<int>((m_nZRLEReadSize)));
                         // Tell the following Read() function calls to Read Data from memory
-                        tempsize = Swap32IfLE(tempsize);
-                        std::memcpy(m_pZRLENetRectBuf, (char*)&tempsize, 4);
-                        fis->SetReadFromMemoryBuffer(m_nZRLEReadSize + 4, (char*)(m_pZRLENetRectBuf));
+                        tempsize = static_cast<int>(Swap32IfLE(tempsize));
+                        std::memcpy(m_pZRLENetRectBuf, reinterpret_cast<char*>(&tempsize), 4);
+                        fis->SetReadFromMemoryBuffer(m_nZRLEReadSize + 4, reinterpret_cast<char*>((m_pZRLENetRectBuf)));
                     }
                 }
             }
@@ -9282,69 +9282,69 @@ inline void ClientConnection::ReadScreenUpdate()
         case rfbEncodingHextile:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             SaveArea(cacherect);
             ReadHextileRect(&surh);
-            EncodingStatusWindow = surh.encoding;
+            EncodingStatusWindow = static_cast<int>(surh.encoding);
             break;
         case rfbEncodingUltra:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadUltraRect(&surh);
-            EncodingStatusWindow = surh.encoding;
+            EncodingStatusWindow = static_cast<int>(surh.encoding);
             break;
         case rfbEncodingUltra2:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadUltra2Rect(&surh);
-            EncodingStatusWindow = surh.encoding;
+            EncodingStatusWindow = static_cast<int>(surh.encoding);
             break;
         case rfbEncodingUltraZip:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadUltraZip(&surh, &UpdateRegion);
             break;
         case rfbEncodingRaw:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             SaveArea(cacherect);
             ReadRawRect(&surh);
-            EncodingStatusWindow = surh.encoding;
+            EncodingStatusWindow = static_cast<int>(surh.encoding);
             break;
         case rfbEncodingCopyRect:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadCopyRect(&surh);
             break;
         case rfbEncodingCache:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadCacheRect(&surh);
             break;
         case rfbEncodingCacheZip:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadCacheZip(&surh, &UpdateRegion);
             break;
         case rfbEncodingQueueZstd:
             if (directx_used)
             {
-                m_DIBbits = directx_output->Preupdate((unsigned char*)m_DIBbits);
+                m_DIBbits = directx_output->Preupdate(reinterpret_cast<unsigned char*>(m_DIBbits));
             }
             ReadQueueZip(&surh, &UpdateRegion, true);
             break;

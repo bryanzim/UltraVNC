@@ -27,9 +27,9 @@
 #include <rdr/ZlibInStream.h>
 #include <rdr/ZlibOutStream.h>
 
-#include <winsock2.h>
+#include <WinSock2.h>
 
-#include <windows.h>
+#include <Windows.h>
 
 #include <string>
 #include <vector>
@@ -89,7 +89,7 @@ const BYTE* ExtendedClipboardDataMessage::GetCurrentPos() { return m_pCurrentPos
 
 void ExtendedClipboardDataMessage::AppendInt(CARD32 val)
 {
-    EnsureBufferLength(GetDataLength() + sizeof(val));
+    EnsureBufferLength(static_cast<int>(GetDataLength() + sizeof(val)));
 
     val = Swap32IfLE(val);
 
@@ -101,7 +101,7 @@ void ExtendedClipboardDataMessage::AppendBytes(BYTE* const pData, const int leng
 {
     EnsureBufferLength(GetDataLength() + length, false);
 
-    std::memcpy(m_pCurrentPos, pData, length);
+    std::memcpy(m_pCurrentPos, pData, static_cast<size_t>(length));
     m_pCurrentPos += length;
 }
 
@@ -129,17 +129,17 @@ void ExtendedClipboardDataMessage::EnsureBufferLength(const int len, const bool 
         int nCurrentOffset = GetDataLength();
 
         int nNewLength = bGrowBeyond ? len * 2 : len;
-        BYTE* pNewBuffer = new BYTE[nNewLength];
-        ::ZeroMemory(pNewBuffer, nNewLength);
+        BYTE* pNewBuffer = new BYTE[static_cast<unsigned long long>(nNewLength)];
+        ::ZeroMemory(pNewBuffer, static_cast<size_t>(nNewLength));
 
         if (m_pData)
         {
-            std::memcpy(pNewBuffer, m_pData, GetDataLength());
+            std::memcpy(pNewBuffer, m_pData, static_cast<size_t>(GetDataLength()));
             delete[] m_pData;
         }
 
         m_pData = pNewBuffer;
-        m_pExtendedData = (rfbExtendedClipboardData*)m_pData;
+        m_pExtendedData = reinterpret_cast<rfbExtendedClipboardData*>(m_pData);
         m_pCurrentPos = m_pData + nCurrentOffset;
         m_nInternalLength = nNewLength;
     }
@@ -164,7 +164,7 @@ bool ExtendedClipboardDataMessage::IsValid()
     {
         return false;
     }
-    CARD32 action = GetFlags() & clipActionMask;
+    CARD32 action = GetFlags() & static_cast<CARD32>(clipActionMask);
     if (action & clipCaps)
     {
         return m_nReceivedLength == sz_rfbExtendedClipboardData + 4 * CountFormats();
@@ -237,7 +237,7 @@ void ClipboardSettings::PrepareCapsPacket(ExtendedClipboardDataMessage& extended
     {
         if (m_myCaps & (1u << i))
         {
-            extendedDataMessage.AppendInt(((i < 4) && (limits[i] > 0) ? limits[i] : 0));
+            extendedDataMessage.AppendInt(((i < 4) && (limits[i] > 0) ? static_cast<CARD32>(limits[i]) : 0));
         }
     }
 }
@@ -380,7 +380,7 @@ bool ClipboardData::Load(const HWND hwndOwner, const bool allowEmpty) // will re
             {
 
                 std::wstring normalized;
-                LPCWSTR text = (LPCWSTR)pData;
+                LPCWSTR text = reinterpret_cast<LPCWSTR>(pData);
                 if (allowEmpty)
                 {
                     size_t count = wcsnlen_s(text, nLength / sizeof(wchar_t));
@@ -409,7 +409,7 @@ bool ClipboardData::Load(const HWND hwndOwner, const bool allowEmpty) // will re
 
                 if (nConvertedSize > 0)
                 {
-                    m_pDataText = new BYTE[nConvertedSize];
+                    m_pDataText = new BYTE[static_cast<unsigned long long>(nConvertedSize)];
                     //memcpy(m_pDataText, pData, nLength);
 
                     int nFinalConvertedSize =
@@ -419,7 +419,7 @@ bool ClipboardData::Load(const HWND hwndOwner, const bool allowEmpty) // will re
                     {
                         m_lengthText = nFinalConvertedSize;
 
-                        m_crc = crc32(m_crc, m_pDataText, nFinalConvertedSize);
+                        m_crc = crc32(m_crc, m_pDataText, static_cast<uInt>(nFinalConvertedSize));
                     }
                     else
                     {
@@ -554,10 +554,10 @@ DWORD ClipboardData::ExtendedCRC() const
     DWORD crc = crc32(0L, Z_NULL, 0);
     for (int i{ 0 }; i < 4; ++i)
     {
-        crc = crc32(crc, (const BYTE*)&lengths[i], sizeof(lengths[i]));
+        crc = crc32(crc, reinterpret_cast<const BYTE*>(&lengths[i]), sizeof(lengths[i]));
         if (lengths[i] > 0)
         {
-            crc = crc32(crc, buffers[i], lengths[i]);
+            crc = crc32(crc, buffers[i], static_cast<uInt>(lengths[i]));
         }
     }
     return crc;
@@ -574,8 +574,8 @@ bool ClipboardData::Decode(ExtendedClipboardDataMessage& message)
     {
         return false;
     }
-    stream.next_in = (Bytef*)message.GetCurrentPos();
-    stream.avail_in = message.GetRemainingLength();
+    stream.next_in = const_cast<Bytef*>(reinterpret_cast<const Bytef *>(message.GetCurrentPos()));
+    stream.avail_in = static_cast<uInt>(message.GetRemainingLength());
     std::vector<BYTE> decoded;
     int result = Z_OK;
     do
@@ -629,7 +629,7 @@ bool ClipboardData::Decode(ExtendedClipboardDataMessage& message)
         {
             return false;
         }
-        CARD32 size = ((CARD32)decoded[offset] << 24) | ((CARD32)decoded[offset + 1] << 16) | ((CARD32)decoded[offset + 2] << 8) |
+        CARD32 size = (static_cast<CARD32>(decoded[offset]) << 24) | (static_cast<CARD32>(decoded[offset + 1]) << 16) | (static_cast<CARD32>(decoded[offset + 2]) << 8) |
                       decoded[offset + 3];
         offset += 4;
         if (size > decoded.size() - offset)
@@ -637,7 +637,7 @@ bool ClipboardData::Decode(ExtendedClipboardDataMessage& message)
             return false;
         }
         if ((i == 0) && (!size || (decoded[offset + size - 1] != 0) || std::memchr(decoded.data() + offset, 0, size - 1) ||
-                         !::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (LPCSTR)decoded.data() + offset, size, nullptr, 0)))
+                         !::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, reinterpret_cast<LPCSTR>(decoded.data()) + offset, static_cast<int>(size), nullptr, 0)))
         {
             return false;
         }
@@ -652,7 +652,7 @@ bool ClipboardData::Decode(ExtendedClipboardDataMessage& message)
     m_crc = crc32(0L, Z_NULL, 0);
     if (m_lengthText)
     {
-        m_crc = crc32(m_crc, m_pDataText, m_lengthText);
+        m_crc = crc32(m_crc, m_pDataText, static_cast<uInt>(m_lengthText));
     }
     return offset == decoded.size();
 }
@@ -706,9 +706,9 @@ bool ClipboardData::Restore(HWND hwndOwner, ExtendedClipboardDataMessage& extend
             holder.m_bIsOpen && (!expectedSequence || GetClipboardSequenceNumber() == *expectedSequence) && ::EmptyClipboard();
         for (int i = 0; i < 4 && success; ++i)
         {
-            if (handles[i])
+            if (handles[static_cast<unsigned long long>(i)])
             {
-                success = ::SetClipboardData(formats[i], handles[i]) != nullptr;
+                success = ::SetClipboardData(formats[i], handles[static_cast<unsigned long long>(i)]) != nullptr;
                 if (success)
                     handles[i] = nullptr;
             }
@@ -902,7 +902,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
 
                 if ((clipboardData.m_lengthText <= settings.m_nLimitText) || (overrideFlags & clipText))
                 {
-                    compressedStream.writeU32(clipboardData.m_lengthText);
+                    compressedStream.writeU32(static_cast<rdr::U32>(clipboardData.m_lengthText));
                     compressedStream.writeBytes(clipboardData.m_pDataText, clipboardData.m_lengthText);
                     extendedClipboardDataMessage.AddFlag(clipText);
                     m_bNeedToProvide = true;
@@ -918,7 +918,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
 
                 if ((clipboardData.m_lengthRTF <= settings.m_nLimitRTF) || (overrideFlags & clipRTF))
                 {
-                    compressedStream.writeU32(clipboardData.m_lengthRTF);
+                    compressedStream.writeU32(static_cast<rdr::U32>(clipboardData.m_lengthRTF));
                     compressedStream.writeBytes(clipboardData.m_pDataRTF, clipboardData.m_lengthRTF);
                     extendedClipboardDataMessage.AddFlag(clipRTF);
                     m_bNeedToProvide = true;
@@ -934,7 +934,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
 
                 if ((clipboardData.m_lengthHTML <= settings.m_nLimitHTML) || (overrideFlags & clipHTML))
                 {
-                    compressedStream.writeU32(clipboardData.m_lengthHTML);
+                    compressedStream.writeU32(static_cast<rdr::U32>(clipboardData.m_lengthHTML));
                     compressedStream.writeBytes(clipboardData.m_pDataHTML, clipboardData.m_lengthHTML);
                     extendedClipboardDataMessage.AddFlag(clipHTML);
                     m_bNeedToProvide = true;
@@ -950,7 +950,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
 
                 if ((clipboardData.m_lengthDIB <= settings.m_nLimitDIB) || (overrideFlags & clipDIB))
                 {
-                    compressedStream.writeU32(clipboardData.m_lengthDIB);
+                    compressedStream.writeU32(static_cast<rdr::U32>(clipboardData.m_lengthDIB));
                     compressedStream.writeBytes(clipboardData.m_pDataDIB, clipboardData.m_lengthDIB);
                     extendedClipboardDataMessage.AddFlag(clipDIB);
                     m_bNeedToProvide = true;
@@ -966,7 +966,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
 
         if (m_bNeedToProvide)
         {
-            extendedClipboardDataMessage.AppendBytes((BYTE*)memStream.data(), memStream.length());
+            extendedClipboardDataMessage.AppendBytes(const_cast<BYTE*>(reinterpret_cast<const BYTE *>(memStream.data())), memStream.length());
             memStream.clear();
         }
 
@@ -975,7 +975,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
         {
             // Convert UTF-8 to UTF-16 and store directly (no CP_ACP conversion needed)
             int nConvertedSize =
-                ::MultiByteToWideChar(CP_UTF8, 0, (LPCSTR)clipboardData.m_pDataText, clipboardData.m_lengthText, nullptr, 0);
+                ::MultiByteToWideChar(CP_UTF8, 0, reinterpret_cast<LPCSTR>(clipboardData.m_pDataText), clipboardData.m_lengthText, nullptr, 0);
 
             if (nConvertedSize > 0)
             {
@@ -987,7 +987,7 @@ bool Clipboard::UpdateClipTextEx(ClipboardData& clipboardData, CARD32 overrideFl
                 {
                     clipStr[nFinalConvertedSize] = L'\0';
                     // Store Unicode directly - no CP_ACP conversion, preserves all characters
-                    m_strLastCutText.assign(clipStr, nFinalConvertedSize);
+                    m_strLastCutText.assign(clipStr, static_cast<unsigned long long>(nFinalConvertedSize));
                 }
 
                 delete[] clipStr;

@@ -34,8 +34,8 @@
 #include "winvnc.h"
 
 #include <lmcons.h>
-#include <shlobj.h>
-#include <userenv.h>
+#include <ShlObj.h>
+#include <UserEnv.h>
 #include <wininet.h>
 
 #include <array>
@@ -104,7 +104,7 @@ static inline VOID ResetAero(VOID)
     vnclog.Print(LL_INTINFO, VNCLOG("Reset %i \n"), AeroWasEnabled);
     if (AeroWasEnabled)
     {
-        ::DwmEnableComposition(AeroWasEnabled);
+        ::DwmEnableComposition(static_cast<UINT>(AeroWasEnabled));
     }
 }
 
@@ -176,10 +176,10 @@ static void RestoreFontSmoothing() { EnableFontSmoothing(); }
 
 vncMenu::vncMenu(vncServer* server)
 {
-    ::GetModuleFileName(0, exe_file_name.data(), static_cast<DWORD>(exe_file_name.size()));
+    ::GetModuleFileName(nullptr, exe_file_name.data(), static_cast<DWORD>(exe_file_name.size()));
     vnclog.Print(LL_INTERR, VNCLOG("vncmenu(server)\n"));
     ports_set = false;
-    ::CoInitialize(0);
+    ::CoInitialize(nullptr);
     IsIconSet = false;
     IconFaultCounter = 0;
 
@@ -198,7 +198,7 @@ vncMenu::vncMenu(vncServer* server)
     s_server = server;
 
     // Set the initial user name to something sensible...
-    processHelper::CurrentUser((char*)m_username.data(), sizeof(m_username));
+    processHelper::CurrentUser(reinterpret_cast<char*>(m_username.data()), sizeof(m_username));
 
     //if (strcmp(m_username, "") == 0)
     //	strcpy_s((char *)&m_username, "SYSTEM");
@@ -215,8 +215,8 @@ vncMenu::vncMenu(vncServer* server)
     wndclass.hInstance = hAppInstance;
     wndclass.hIcon = ::LoadIcon(nullptr, IDI_APPLICATION);
     wndclass.hCursor = ::LoadCursor(nullptr, IDC_ARROW);
-    wndclass.hbrBackground = (HBRUSH)::GetStockObject(WHITE_BRUSH);
-    wndclass.lpszMenuName = (const char*)nullptr;
+    wndclass.hbrBackground = reinterpret_cast<HBRUSH>(::GetStockObject(WHITE_BRUSH));
+    wndclass.lpszMenuName = static_cast<const char*>(nullptr);
     wndclass.lpszClassName = MENU_CLASS_NAME;
     wndclass.hIconSm = ::LoadIcon(nullptr, IDI_APPLICATION);
 
@@ -232,7 +232,7 @@ vncMenu::vncMenu(vncServer* server)
     }
 
     // record which client created this window
-    helper::SafeSetWindowUserData(m_hwnd, (LONG_PTR)this);
+    helper::SafeSetWindowUserData(m_hwnd, reinterpret_cast<LONG_PTR>(this));
 
     // Ask the server object to notify us of stuff
     server->AddNotify(m_hwnd);
@@ -645,7 +645,7 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
     if ((old_buflen != 0) && (dns_counter < 12))
     {
         ++dns_counter;
-        ::strcpy_s(buffer, buflen, old_buffer.data());
+        ::strcpy_s(buffer, static_cast<rsize_t>(buflen), old_buffer.data());
         return;
     }
     dns_counter = 0;
@@ -653,9 +653,9 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
 
     if (gethostname(namebuf.data(), 256) != 0)
     {
-        ::strncpy_s(buffer, buflen, "Host name unavailable", buflen);
+        ::strncpy_s(buffer, static_cast<rsize_t>(buflen), "Host name unavailable", static_cast<rsize_t>(buflen));
         return;
-    };
+    }
 
     if (settings->getIPV6())
     {
@@ -663,7 +663,7 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
 
         LPSOCKADDR sockaddr_ip;
         struct addrinfo hint;
-        struct addrinfo* serverinfo = 0;
+        struct addrinfo* serverinfo = nullptr;
         std::memset(&hint, 0, sizeof(hint));
         hint.ai_family = AF_UNSPEC;
         hint.ai_socktype = SOCK_STREAM;
@@ -674,7 +674,7 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
 
         //make sure the buffer is not overwritten
 
-        if (getaddrinfo(namebuf.data(), 0, &hint, &serverinfo) == 0)
+        if (getaddrinfo(namebuf.data(), nullptr, &hint, &serverinfo) == 0)
         {
             struct addrinfo* p;
             p = serverinfo;
@@ -690,10 +690,10 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
                     DWORD ipbufferlength{ 46U };
                     ipbufferlength = 46;
                     std::memset(ipstringbuffer.data(), 0, 46);
-                    pIpv6Addr = (struct sockaddr_in6*)p->ai_addr;
+                    pIpv6Addr = reinterpret_cast<struct sockaddr_in6*>(p->ai_addr);
                     std::memcpy(&Ipv6Addr, pIpv6Addr, sizeof(Ipv6Addr));
                     Ipv6Addr.sin6_family = AF_INET6;
-                    sockaddr_ip = (LPSOCKADDR)p->ai_addr;
+                    sockaddr_ip = reinterpret_cast<LPSOCKADDR>(p->ai_addr);
                     ::WSAAddressToString(sockaddr_ip, static_cast<DWORD>(p->ai_addrlen), nullptr, ipstringbuffer.data(),
                                          &ipbufferlength);
                     std::array<char, 256U> szText;
@@ -704,7 +704,7 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
                     int len2 = static_cast<int>(std::strlen(szText.data()));
                     if (len + len2 < buflen)
                     {
-                        ::strcat_s(buffer, buflen, szText.data());
+                        ::strcat_s(buffer, static_cast<rsize_t>(buflen), szText.data());
                     }
                     break;
                 }
@@ -720,9 +720,9 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
         HOSTENT* ph = gethostbyname(namebuf.data());
         if (!ph)
         {
-            ::strncpy_s(buffer, buflen, "IP address unavailable", buflen);
+            ::strncpy_s(buffer, static_cast<rsize_t>(buflen), "IP address unavailable", static_cast<rsize_t>(buflen));
             return;
-        };
+        }
 
         *buffer = '\0';
         std::array<char, 5U> digtxt;
@@ -731,12 +731,12 @@ void vncMenu::GetIPAddrString(char* buffer, int buflen)
             for (int j{ 0 }; j < ph->h_length; ++j)
             {
                 ::sprintf_s(digtxt.data(), digtxt.size(), "%d.", static_cast<unsigned char>(ph->h_addr_list[i][j]));
-                ::strncat_s(buffer, buflen, digtxt.data(), (buflen - 1) - std::strlen(buffer));
+                ::strncat_s(buffer, static_cast<rsize_t>(buflen), digtxt.data(), (static_cast<size_t>(buflen - 1)) - std::strlen(buffer));
             }
             buffer[std::strlen(buffer) - 1] = '\0';
-            if (ph->h_addr_list[i + 1] != 0)
+            if (ph->h_addr_list[i + 1] != nullptr)
             {
-                ::strncat_s(buffer, buflen, ", ", (buflen - 1) - std::strlen(buffer));
+                ::strncat_s(buffer, static_cast<rsize_t>(buflen), ", ", (static_cast<size_t>(buflen - 1)) - std::strlen(buffer));
             }
         }
     }
@@ -786,7 +786,7 @@ bool vncMenu::OpenWebpageFromService(char* const cmdline)
                     DWORD dwUIAccess{ 1U };
                     ::SetTokenInformation(hToken2, TokenUIAccess, &dwUIAccess, sizeof(dwUIAccess));
                     STARTUPINFO si{ 0 };
-                    PROCESS_INFORMATION pi{ 0 };
+                    PROCESS_INFORMATION pi{ nullptr };
                     si.cb = sizeof(STARTUPINFO);
                     si.dwFlags = STARTF_USESHOWWINDOW;
                     si.wShowWindow = FALSE;
@@ -933,7 +933,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
             if (_this->authClientCount != _this->m_server->AuthClientCount())
             {
                 _this->FlashTrayIcon(_this->m_server->AuthClientCount() != 0);
-                _this->authClientCount = _this->m_server->AuthClientCount();
+                _this->authClientCount = static_cast<int>(_this->m_server->AuthClientCount());
             }
         }
         else if (wParam == 2)
@@ -1067,7 +1067,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_HOMEPAGE:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://uvnc.com/"))
             {
-                ;
+                
             }
             else
             {
@@ -1078,7 +1078,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_FORUM:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://forum.uvnc.com/"))
             {
-                ;
+                
             }
             else
             {
@@ -1089,7 +1089,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_GITHUB:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://github.com/ultravnc"))
             {
-                ;
+                
             }
             else
             {
@@ -1100,7 +1100,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_MASTODON:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://mastodon.social/@ultravnc"))
             {
-                ;
+                
             }
             else
             {
@@ -1112,7 +1112,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
             if (settings->RunningFromExternalService() &&
                 OpenWebpageFromService("cmd /c start https://bsky.app/profile/ultravnc.bsky.social"))
             {
-                ;
+                
             }
             else
             {
@@ -1123,7 +1123,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_FACEBOOK:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://www.facebook.com/ultravnc1"))
             {
-                ;
+                
             }
             else
             {
@@ -1134,7 +1134,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_XTWITTER:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://x.com/ultravnc1"))
             {
-                ;
+                
             }
             else
             {
@@ -1145,7 +1145,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_REDDIT:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://www.reddit.com/r/ultravnc"))
             {
-                ;
+                
             }
             else
             {
@@ -1156,7 +1156,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         case ID_VISITUSONLINE_OPENHUB:
             if (settings->RunningFromExternalService() && OpenWebpageFromService("cmd /c start https://openhub.net/p/ultravnc"))
             {
-                ;
+                
             }
             else
             {
@@ -2307,7 +2307,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
         // Process File Transfer asynchronous Send Packet Message
         if (iMsg == postHelper::FileTransferSendPacketMessage)
         {
-            vncClient* pClient = (vncClient*)wParam;
+            vncClient* pClient = reinterpret_cast<vncClient*>(wParam);
             if (_this->m_server->IsClient(pClient))
                 pClient->SendFileChunk();
         }
@@ -2319,8 +2319,8 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, const UINT iMsg, const WPARAM wPara
             {
                 omni_mutex_lock sync(_this->m_mutexTrayIcon, 70);
 
-                wchar_t* szTitle = (wchar_t*)lParam;
-                wchar_t* szInfo = (wchar_t*)wParam;
+                wchar_t* szTitle = reinterpret_cast<wchar_t*>(lParam);
+                wchar_t* szInfo = reinterpret_cast<wchar_t*>(wParam);
 
                 if (szInfo && (wcslen(szInfo) > 0))
                     _this->m_BalloonInfo = _wcsdup(szInfo);
@@ -2352,7 +2352,7 @@ void vncMenu::NotifyBalloon(wchar_t* const szInfo, wchar_t* const szTitle)
 {
     wchar_t* szInfoCopy = _wcsdup(szInfo);
     wchar_t* szTitleCopy = _wcsdup(szTitle);
-    if (!postHelper::PostToThisWinVNC(postHelper::MENU_TRAYICON_BALLOON_MSG, (WPARAM)szInfoCopy, (LPARAM)szTitleCopy))
+    if (!postHelper::PostToThisWinVNC(postHelper::MENU_TRAYICON_BALLOON_MSG, reinterpret_cast<WPARAM>(szInfoCopy), reinterpret_cast<LPARAM>(szTitleCopy)))
     {
         if (szInfoCopy)
         {
@@ -2401,7 +2401,7 @@ void vncMenu::updateUser(const HWND hwnd)
     if (settings->RunningFromExternalService())
     {
         ::strcpy_s(newuser.data(), newuser.size(), "");
-        if (processHelper::CurrentUser((char*)newuser.data(), sizeof(newuser)))
+        if (processHelper::CurrentUser(reinterpret_cast<char*>(newuser.data()), sizeof(newuser)))
         {
             // Check whether the user name has changed!
             if ((::_stricmp(newuser.data(), m_username.data()) != 0) || (IconFaultCounter > 2))

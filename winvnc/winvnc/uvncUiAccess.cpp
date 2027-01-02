@@ -92,7 +92,7 @@ void keepalive()
     unsigned char Outvalue{ 0U };
     if (StarteventFn)
     {
-        StarteventFn->Call_Fnction_Long_Timeout((char*)&Invalue, (char*)&Outvalue, 1);
+        StarteventFn->Call_Fnction_Long_Timeout(reinterpret_cast<char*>(&Invalue), reinterpret_cast<char*>(&Outvalue), 1);
         if (Invalue == Outvalue)
         {
             errorcounter = 0;
@@ -149,7 +149,7 @@ void keybd_uni_event(_In_ BYTE bVk, _In_ BYTE bScan, const _In_ DWORD dwFlags, c
         ked.bVk = bVk;
         ked.bScan = bScan;
         ked.dwflags = dwFlags;
-        keyEventFn->Call_Fnction((char*)&ked, nullptr);
+        keyEventFn->Call_Fnction(reinterpret_cast<char*>(&ked), nullptr);
     }
 }
 
@@ -199,7 +199,7 @@ void keybd_initialize_no_crit()
         int StartErrorCounter{ 0 };
         while (Invalue != Outvalue)
         {
-            StarteventFn->Call_Fnction_Long_Timeout((char*)&Invalue, (char*)&Outvalue, 1);
+            StarteventFn->Call_Fnction_Long_Timeout(reinterpret_cast<char*>(&Invalue), reinterpret_cast<char*>(&Outvalue), 1);
             ++StartErrorCounter;
             if (StartErrorCounter > 5)
             {
@@ -267,7 +267,7 @@ void keybd_initialize()
         int StartErrorCounter{ 0 };
         while (Invalue != Outvalue)
         {
-            StarteventFn->Call_Fnction_Long_Timeout((char*)&Invalue, (char*)&Outvalue, 1);
+            StarteventFn->Call_Fnction_Long_Timeout(reinterpret_cast<char*>(&Invalue), reinterpret_cast<char*>(&Outvalue), 1);
             ++StartErrorCounter;
             if (StartErrorCounter > 5)
             {
@@ -592,7 +592,7 @@ void comm_serv::Call_Fnction(char* const databuffer_IN, char* const databuffer_O
         return;
     }
     ::EnterCriticalSection(&CriticalSection_IN);
-    std::memcpy(data_IN, databuffer_IN, datasize_IN);
+    std::memcpy(data_IN, databuffer_IN, static_cast<size_t>(datasize_IN));
     //ResetEvent(event_E_IN_DONE);
     if (event_E_OUT)
     {
@@ -627,7 +627,7 @@ void comm_serv::Call_Fnction(char* const databuffer_IN, char* const databuffer_O
         goto error;
     }
     r = ::WaitForSingleObject(event_E_OUT, 1000);
-    std::memcpy(databuffer_OUT, data_OUT, datasize_OUT);
+    std::memcpy(databuffer_OUT, data_OUT, static_cast<size_t>(datasize_OUT));
 error:
     if (event_E_OUT_DONE)
     {
@@ -641,7 +641,7 @@ void comm_serv::Call_Fnction_no_feedback() { ::SetEvent(event_E_IN); }
 void comm_serv::Call_Fnction_no_feedback_data(char* const databuffer_IN, [[maybe_unused]] char* const databuffer_OUT)
 {
     ::EnterCriticalSection(&CriticalSection_IN);
-    std::memcpy(data_IN, databuffer_IN, datasize_IN);
+    std::memcpy(data_IN, databuffer_IN, static_cast<size_t>(datasize_IN));
     ::SetEvent(event_E_IN);
     ::LeaveCriticalSection(&CriticalSection_IN);
 }
@@ -650,7 +650,7 @@ void comm_serv::Call_Fnction_no_feedback_data(char* const databuffer_IN, [[maybe
 void comm_serv::Call_Fnction_Long(char* const databuffer_IN, char* const databuffer_OUT)
 {
     ::EnterCriticalSection(&CriticalSection_IN);
-    std::memcpy(data_IN, databuffer_IN, datasize_IN);
+    std::memcpy(data_IN, databuffer_IN, static_cast<size_t>(datasize_IN));
     ::SetEvent(event_E_IN);
     DWORD r = ::WaitForSingleObject(event_E_IN_DONE, 10000);
     if (r == WAIT_TIMEOUT)
@@ -667,7 +667,7 @@ void comm_serv::Call_Fnction_Long(char* const databuffer_IN, char* const databuf
         r = 1;
     }
 
-    std::memcpy(databuffer_OUT, data_OUT, datasize_OUT);
+    std::memcpy(databuffer_OUT, data_OUT, static_cast<size_t>(datasize_OUT));
     if (event_E_OUT_DONE)
     {
         ::SetEvent(event_E_OUT_DONE);
@@ -680,22 +680,22 @@ void comm_serv::Call_Fnction_Long_Timeout(char* const databuffer_IN, char* const
 {
     timeout = (timeout + 1) * 1000;
     ::EnterCriticalSection(&CriticalSection_IN);
-    std::memcpy(data_IN, databuffer_IN, datasize_IN);
+    std::memcpy(data_IN, databuffer_IN, static_cast<size_t>(datasize_IN));
     ::ResetEvent(event_E_IN_DONE);
     ::ResetEvent(event_E_OUT);
     ::SetEvent(event_E_IN);
-    DWORD r = ::WaitForSingleObject(event_E_IN_DONE, timeout);
+    DWORD r = ::WaitForSingleObject(event_E_IN_DONE, static_cast<DWORD>(timeout));
     ::LeaveCriticalSection(&CriticalSection_IN);
     if (r == WAIT_TIMEOUT)
     {
         unsigned char value{ 99U };
-        std::memcpy(databuffer_OUT, &value, datasize_OUT);
+        std::memcpy(databuffer_OUT, &value, static_cast<size_t>(datasize_OUT));
         return;
     }
 
     ::EnterCriticalSection(&CriticalSection_OUT);
-    r = ::WaitForSingleObject(event_E_OUT, timeout);
-    std::memcpy(databuffer_OUT, data_OUT, datasize_OUT);
+    r = ::WaitForSingleObject(event_E_OUT, static_cast<DWORD>(timeout));
+    std::memcpy(databuffer_OUT, data_OUT, static_cast<size_t>(datasize_OUT));
     if (event_E_OUT_DONE)
     {
         ::SetEvent(event_E_OUT_DONE);
@@ -703,7 +703,7 @@ void comm_serv::Call_Fnction_Long_Timeout(char* const databuffer_IN, char* const
     if (r == WAIT_TIMEOUT)
     {
         unsigned char value{ 99U };
-        std::memcpy(databuffer_OUT, &value, datasize_OUT);
+        std::memcpy(databuffer_OUT, &value, static_cast<size_t>(datasize_OUT));
         ::LeaveCriticalSection(&CriticalSection_OUT);
         return;
     }
@@ -716,7 +716,7 @@ char* comm_serv::Getsharedmem() { return data_IN; }
 
 void comm_serv::ReadData(char* const databuffer)
 {
-    std::memcpy(databuffer, data_IN, datasize_IN);
+    std::memcpy(databuffer, data_IN, static_cast<size_t>(datasize_IN));
     if (event_E_IN_DONE)
     {
         ::SetEvent(event_E_IN_DONE);
@@ -729,7 +729,7 @@ void comm_serv::SetData(char* const databuffer)
     {
         return;
     }
-    std::memcpy(data_OUT, databuffer, datasize_OUT);
+    std::memcpy(data_OUT, databuffer, static_cast<size_t>(datasize_OUT));
     if (event_E_OUT)
     {
         ::SetEvent(event_E_OUT);

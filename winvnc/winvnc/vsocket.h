@@ -22,8 +22,8 @@
 
 class VSocket;
 extern BOOL G_ipv6_allowed;
-#if (!defined(_ATT_VSOCKET_DEFINED))
-#define _ATT_VSOCKET_DEFINED
+#if (!defined(ATT_VSOCKET_DEFINED))
+#define ATT_VSOCKET_DEFINED
 
 #include "vtypes.h"
 
@@ -51,7 +51,7 @@ class VSocketSystem
 public:
     explicit VSocketSystem();
     ~VSocketSystem();
-    VBool Initialised() { return m_status; };
+    VBool Initialised() { return m_status; }
 
 private:
     VBool m_status;
@@ -285,10 +285,10 @@ public:
     TLSCallbacks* GetTLSCallbacks() const { return m_tlsCallbacks; }
 
     //adzm 2010-05-10
-    IIntegratedPlugin* GetIntegratedPlugin() { return m_pIntegratedPluginInterface; };
+    IIntegratedPlugin* GetIntegratedPlugin() { return m_pIntegratedPluginInterface; }
 
     //adzm 2010-08-01
-    DWORD GetLastSentTick() { return m_LastSentTick; };
+    DWORD GetLastSentTick() { return m_LastSentTick; }
     IIntegratedPlugin* m_pIntegratedPluginInterface;
     ////////////////////////////
     // Internal structures
@@ -338,4 +338,4 @@ protected:
     char m_forwardedPeer[64];
 };
 
-#endif // _ATT_VSOCKET_DEFINED
+#endif // ATT_VSOCKET_DEFINED

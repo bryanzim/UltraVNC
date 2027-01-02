@@ -26,8 +26,8 @@ class DesktopUsersToken;
 class vncClient;
 using vncClientId = SHORT;
 
-#if (!defined(_WINVNC_VNCCLIENT))
-#define _WINVNC_VNCCLIENT
+#if (!defined(WINVNC_VNCCLIENT))
+#define WINVNC_VNCCLIENT
 #ifndef __GNUC__
 #pragma warning(disable : 4786)
 #endif
@@ -212,7 +212,7 @@ public:
         else
             nr_incr_rgn_empty = 0;
         return value;
-    };
+    }
 
     // Has the client sent an input event?
     virtual BOOL RemoteEventReceived()
@@ -220,11 +220,11 @@ public:
         BOOL result = m_remoteevent;
         m_remoteevent = FALSE;
         return result;
-    };
+    }
 
     // The UpdateLock
     // This must be held for a number of routines to be successfully invoked...
-    virtual omni_mutex& GetUpdateLock() { return m_encodemgr.GetUpdateLock(); };
+    virtual omni_mutex& GetUpdateLock() { return m_encodemgr.GetUpdateLock(); }
 
     // Functions for setting & getting the client settings
     virtual void EnableKeyboard(BOOL enable)
@@ -249,11 +249,11 @@ public:
     virtual void EnableUnicode(bool enable) { m_unicode = enable; };
     virtual void SetCapability(int capability) { m_capability = capability; };
 
-    virtual int GetCapability() { return m_capability; };
+    virtual int GetCapability() { return m_capability; }
     virtual const char* GetClientDomainUsername();
     virtual const char* GetClientNameName();
     const char* GetClientNameAddress();
-    virtual vncClientId GetClientId() { return m_id; };
+    virtual vncClientId GetClientId() { return m_id; }
 
     // Disable/enable protocol messages to the client
     virtual void DisableProtocol();
@@ -285,7 +285,7 @@ public:
                 (includeSession && m_fFileSessionOpen));
     };
     void SetProtocolVersion(rfbProtocolVersionMsg* protocolMsg);
-    void SetOutgoing(bool outgoing) { m_outgoing = outgoing; };
+    void SetOutgoing(bool outgoing) { m_outgoing = outgoing; }
     void Clear_Update_Tracker();
     void TriggerUpdate();
     void UpdateCursorShape();
@@ -308,8 +308,8 @@ public:
         {
             m_szRepeaterID = _strdup(szid);
         }
-    };
-    char* GetRepeaterID() { return m_szRepeaterID; };
+    }
+    char* GetRepeaterID() { return m_szRepeaterID; }
 
     // adzm 2009-08-02
     void SetHost(char* szHost)
@@ -325,8 +325,8 @@ public:
         {
             m_szHost = _strdup(szHost);
         }
-    };
-    char* GetHost() { return m_szHost; };
+    }
+    char* GetHost() { return m_szHost; }
 
     void SetHostPort(int port) { m_hostPort = port; };
     int GetHostPort() { return m_hostPort; };
@@ -423,8 +423,8 @@ protected:
     class ClientUpdateTracker : public rfb::SimpleUpdateTracker
     {
     public:
-        explicit ClientUpdateTracker() : m_client{ 0 } {};
-        virtual ~ClientUpdateTracker() {};
+        explicit ClientUpdateTracker() : m_client{ nullptr } {}
+        virtual ~ClientUpdateTracker() {}
 
         void init(vncClient* client) { m_client = client; }
 
@@ -462,20 +462,20 @@ protected:
 
         virtual void flush_update(rfb::UpdateInfo& info, const rfb::Region2D& cliprgn)
         {
-            ;
+            
             // RealVNC 336 change - omni_mutex_lock l(m_client->GetUpdateLock());
             SimpleUpdateTracker::flush_update(info, cliprgn);
         }
         virtual void flush_update(rfb::UpdateTracker& to, const rfb::Region2D& cliprgn)
         {
-            ;
+            
             // RealVNC 336 change - omni_mutex_lock l(m_client->GetUpdateLock());
             SimpleUpdateTracker::flush_update(to, cliprgn);
         }
 
         virtual void get_update(rfb::UpdateInfo& info) const
         {
-            ;
+            
             // RealVNC 336 change - omni_mutex_lock l(m_client->GetUpdateLock());
             SimpleUpdateTracker::get_update(info);
         }
@@ -499,7 +499,7 @@ protected:
 
     // Make the update tracker available externally
 public:
-    rfb::UpdateTracker& GetUpdateTracker() { return m_update_tracker; };
+    rfb::UpdateTracker& GetUpdateTracker() { return m_update_tracker; }
     int monitor_Offsetx;
     int monitor_Offsety;
     int m_ScreenOffsetx;
