@@ -17,7 +17,7 @@
 
 
 extern HINSTANCE	hAppInstance;
-extern BOOL WINAPI SSPLogonUser(LPTSTR szDomain, LPTSTR szUser, LPTSTR szPassword);
+extern BOOL WINAPI SSPLogonUser(LPCTSTR szDomain, LPCTSTR szUser, LPCTSTR szPassword);
 TCHAR szUsername[64];
 TCHAR szPassword[64];
 TCHAR szDomain[64];

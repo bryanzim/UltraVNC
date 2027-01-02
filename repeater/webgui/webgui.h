@@ -53,7 +53,7 @@ char * lookup_comment(ULONG code);
 
 void Read_settings();
 void Save_settings();
-void win_log(char *line);
+void win_log(const char *line);
 
 extern int saved_mode2;
 extern int saved_mode1;

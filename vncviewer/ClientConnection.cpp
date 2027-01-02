@@ -926,7 +926,7 @@ void ClientConnection::CreateButtons(BOOL mini,BOOL ultra)
 			{13,ID_BUTTON_TEXTCHAT,TBSTATE_ENABLED,TBSTYLE_BUTTON,0L,13},
 			{14,ID_BUTTON_TYPECLIP,TBSTATE_ENABLED,TBSTYLE_BUTTON,0L,14},
 		};
-		static wchar_t*szTips[15] =
+		static const wchar_t*szTips[15] =
 		{
 				sz_L2,
 				sz_L3,
@@ -1166,7 +1166,7 @@ void ClientConnection::CreateButtons(BOOL mini,BOOL ultra)
 			{8,ID_BUTTON_DBUTTON,TBSTATE_ENABLED,TBSTYLE_BUTTON,0L,8},
 			{14,ID_BUTTON_TYPECLIP,TBSTATE_ENABLED,TBSTYLE_BUTTON,0L,9},
 		};
-		static wchar_t *szTips[10] =
+		static const wchar_t *szTips[10] =
 		{
 			sz_L2,
 				sz_L3,
@@ -10950,7 +10950,7 @@ BOOL CALLBACK DialogProc(HWND hWnd, UINT Message, WPARAM wParam, LPARAM lParam)
                 memset(&LvCol,0,sizeof(LvCol)); // Reset Coluom
 				LvCol.mask=LVCF_TEXT|LVCF_WIDTH|LVCF_SUBITEM; // Type of mask
 				LvCol.cx=0x100;                                // width between each coloum
-				LvCol.pszText=L"Select Helpdesk to connect to .......";                     // First Header
+				LvCol.pszText=(LPWSTR)L"Select Helpdesk to connect to .......";                     // First Header
 // 				LvCol.cx=0x60;
 
 				// Inserting Couloms as much as we want
@@ -10964,7 +10964,7 @@ BOOL CALLBACK DialogProc(HWND hWnd, UINT Message, WPARAM wParam, LPARAM lParam)
 
 				LvItem.iItem=0;          // choose item
 				LvItem.iSubItem=0;       // Put in first coluom
-				LvItem.pszText=L"Item 0"; // Text to display (can be from a char variable) (Items)
+				LvItem.pszText=(LPWSTR)L"Item 0"; // Text to display (can be from a char variable) (Items)
 
 				int iItem=0;
 				CARD8 nr_lines;

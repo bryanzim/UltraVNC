@@ -92,8 +92,8 @@ public:
 	char* getSzDSMPlugin() { 
 		return m_pref_szDSMPlugin; };
 	BOOL getUseDSMPlugin() { return m_pref_UseDSMPlugin; };
-	void setService_commandline(char* value) { strcpy_s(m_pref_service_commandline, value); };
-	void setAccept_reject_mesg(char* value) { strcpy_s(m_pref_accept_reject_mesg, value); };
+	void setService_commandline(const char* value) { strcpy_s(m_pref_service_commandline, value); };
+	void setAccept_reject_mesg(const char* value) { strcpy_s(m_pref_accept_reject_mesg, value); };
 	BOOL getDebugMode() { return m_pref_DebugMode; };
 	void setDebugMode(BOOL value) { m_pref_DebugMode = value; };
 
@@ -131,13 +131,13 @@ public:
 	void setNoScreensaver(BOOL value) { m_pref_Noscreensaver = value; };
 	void setEnableFileTransfer(BOOL value) { m_pref_EnableFileTransfer = value; };
 	void setFTUserImpersonation(BOOL value) { m_pref_FTUserImpersonation = value; };
-	void setFileTransferRoot(char* value) { strcpy_s(m_pref_FileTransferRoot, value); };
+	void setFileTransferRoot(const char* value) { strcpy_s(m_pref_FileTransferRoot, value); };
 	void setAutoPortSelect(BOOL value) { m_pref_AutoPortSelect = value; };
 	void setPortNumber(LONG port) { m_pref_PortNumber = port; };
 	void setHttpPortNumber(LONG port) { m_pref_HttpPortNumber = port; };
 
 
-	void setAuthhosts(char* value) { strcpy_s(m_pref_authhosts, value); };
+	void setAuthhosts(const char* value) { strcpy_s(m_pref_authhosts, value); };
 
 	void setEnableRemoteInputs(BOOL value) { m_pref_EnableRemoteInputs = value; };
 	void setDisableLocalInputs(BOOL value) { m_pref_DisableLocalInputs = value; };
@@ -150,7 +150,7 @@ public:
 	void setConnectPriority(int value) { m_pref_ConnectPriority = value; };
 	void setQueryDisableTime(UINT value) { m_pref_QueryDisableTime = value; };
 	void setQueryTimeout(UINT value) { m_pref_QueryTimeout = value; };
-	void setDebugPath(char* value) { strcpy_s(m_pref_DebugPath, value);};
+	void setDebugPath(const char* value) { strcpy_s(m_pref_DebugPath, value);};
 
 	void setMaxViewers(UINT value) { m_pref_MaxViewers = value; };
 	void setCollabo(BOOL value) { m_pref_Collabo = value; };
@@ -186,8 +186,8 @@ public:
 			memcpy(m_pref_passwdViewOnly, passwd, MAXPWLEN);
 	}
 
-	void setDSMPluginConfig(char* value) { strncpy_s(m_pref_DSMPluginConfig, sizeof(m_pref_DSMPluginConfig) - 1, value, _TRUNCATE); };
-	void setSzDSMPlugin(char* value) { 
+	void setDSMPluginConfig(const char* value) { strncpy_s(m_pref_DSMPluginConfig, sizeof(m_pref_DSMPluginConfig) - 1, value, _TRUNCATE); };
+	void setSzDSMPlugin(const char* value) { 
 		strncpy_s(m_pref_szDSMPlugin, sizeof(m_pref_szDSMPlugin) - 1, value, _TRUNCATE); 
 	};
 	void setUseDSMPlugin(BOOL value) { m_pref_UseDSMPlugin = value; };
@@ -279,7 +279,7 @@ public:
 	bool getAllowUserSettingsWithPassword();
 	void setAllowUserSettingsWithPassword(bool value);
 	bool checkAdminPassword();
-	void setAdminPasswordHash(char *password);
+	void setAdminPasswordHash(const char *password);
 	bool isAdminPasswordSet();
 	void setShowAllLogs(bool value) { showAllLogs = value; }
 	bool getShowAllLogs() { return showAllLogs; }
@@ -289,7 +289,7 @@ public:
 	bool getShowSettings();
 	void setShowSettings(bool value) { showSettings = value; };
 	char *getLogFile() { return logfile; };
-	void setLogFile(char* value) { strcpy_s(logfile, value); };
+	void setLogFile(const char* value) { strcpy_s(logfile, value); };
 private:
 	SettingsManager();
 	static SettingsManager* s_instance;

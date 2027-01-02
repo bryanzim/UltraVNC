@@ -33,7 +33,7 @@ public:
 
 	IniFile();
 	~IniFile();
-	bool WriteString(const char*key1, const char*key2,char *value);
+	bool WriteString(const char*key1, const char*key2, const char *value);
 	bool WritePassword(char*value);
 	bool WritePasswordViewOnly(char*value); //PGM
 	bool WriteInt(const char*key1, const char*key2,int value);

@@ -206,7 +206,7 @@ void CDSMPlugin::SetLoaded(bool fEnable)
 //
 //
 //
-char* CDSMPlugin::DescribePlugin(void)
+const char* CDSMPlugin::DescribePlugin(void)
 {
 	// TODO: Log events
 	char* szDescription = NULL;
@@ -801,7 +801,7 @@ void Base64::decode(const char* szIn, char* szOut)
 }
 
 
-void ConfigHelper::SetConfigHelper(DWORD dwFlags, char* szPassphrase)
+void ConfigHelper::SetConfigHelper(DWORD dwFlags, const char* szPassphrase)
 {
 	m_szConfig = new char[512];
 	m_szConfig[0] = '\0';

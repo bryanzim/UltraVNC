@@ -68,7 +68,7 @@ extern const char *mn_wordlist_version;	/* version notice string */
 
 int 		mn_decode (char *src, void *dest, int destsize);
 int 		mn_encode (void *src , int srcsize, 
-			   char *dest, int destsize, char *format);
+			   char *dest, int destsize, const char *format);
 
 int 		mn_words_required (int size);
 mn_index 	mn_encode_word_index (void *src, int srcsize, int n);

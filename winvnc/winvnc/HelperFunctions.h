@@ -21,7 +21,7 @@
 extern bool ClientTimerReconnect;
 
 extern HWND G_MENU_HWND;
-extern char* MENU_CLASS_NAME;
+extern const char* MENU_CLASS_NAME;
 extern bool allowMultipleInstances;
 
 void Open_homepage();

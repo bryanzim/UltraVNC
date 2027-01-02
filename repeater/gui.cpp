@@ -51,7 +51,7 @@ int unix_main(int, char *[]);
 static DWORD WINAPI ThreadFunc(LPVOID);
 static LRESULT CALLBACK wndProc(HWND, UINT, WPARAM, LPARAM);
 
-static int win_main(HINSTANCE, HINSTANCE, LPSTR, int);
+static int win_main(HINSTANCE, HINSTANCE, LPCSTR, int);
 static void save_file(HWND);
 static LRESULT CALLBACK settings_proc(HWND, UINT, WPARAM, LPARAM);
 static LRESULT CALLBACK about_proc(HWND, UINT, WPARAM, LPARAM);
@@ -173,7 +173,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 static int win_main(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-        LPSTR lpszCmdLine, int nCmdShow) {
+        LPCSTR lpszCmdLine, int nCmdShow) {
 
 	InitializeCriticalSection( &cs );
 	Read_settings();
@@ -607,7 +607,7 @@ static void set_visible(int i) {
 
 static int start_service(void) {
     SERVICE_TABLE_ENTRY serviceTable[]={
-        {"repeater_service", service_main},
+        {(LPSTR)"repeater_service", service_main},
         {0, 0}
     };
 

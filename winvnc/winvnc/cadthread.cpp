@@ -200,7 +200,7 @@ DWORD WINAPI vncCad::Cadthread(LPVOID lpParam)
 				ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 				ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 				StartUPInfo.wShowWindow = SW_SHOW;
-				StartUPInfo.lpDesktop = "Winsta0\\Default";
+				StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 				StartUPInfo.cb = sizeof(STARTUPINFO);
 				CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
 

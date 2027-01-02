@@ -26,7 +26,7 @@ static const TCHAR FIRST_USEABLE_ID = _T('A');
 static const TCHAR LAST_USEABLE_ID = _T('~');
 static const int MRU_MAX_ITEM_LENGTH = 256;
 
-MRU::MRU(LPTSTR keyname, unsigned int maxnum)
+MRU::MRU(LPCTSTR keyname, unsigned int maxnum)
 {
     VNCOptions::setDefaultOptionsFileName(m_optionfile);
     m_maxnum = maxnum;
@@ -40,7 +40,7 @@ MRU::MRU(LPTSTR keyname, unsigned int maxnum)
 // list longer than the maximum, older ones are deleted.
 
 void ofnInit();
-void MRU::AddItem(LPTSTR txt) 
+void MRU::AddItem(LPCTSTR txt) 
 {
 	// We don't add empty items.
 	if (_tcslen(txt) == 0) 
@@ -118,7 +118,7 @@ int MRU::GetItem(int index, LPTSTR buf, int buflen)
 
 // Remove the specified item if it exists.
 // Only one copy will be removed, but nothing should occur more than once.
-void MRU::RemoveItem(LPTSTR txt)
+void MRU::RemoveItem(LPCTSTR txt)
 {
     TCHAR itembuf[MRU_MAX_ITEM_LENGTH+1];
 
@@ -132,7 +132,7 @@ void MRU::RemoveItem(LPTSTR txt)
 
 }
 
-void MRU::SetPos(LPTSTR txt, int x, int y, int w, int h)
+void MRU::SetPos(LPCTSTR txt, int x, int y, int w, int h)
 {
 	TCHAR buf[32];
 	_sntprintf_s(buf, _countof(buf), _TRUNCATE, _T("%d"), x);
@@ -145,26 +145,26 @@ void MRU::SetPos(LPTSTR txt, int x, int y, int w, int h)
 	WritePrivateProfileStringW(txt, L"h", buf, m_optionfile);
 }
 
-int MRU::Get_x(LPTSTR txt)
+int MRU::Get_x(LPCTSTR txt)
 {
 	TCHAR buf[32] = {};
 	GetPrivateProfileStringW(txt, L"x", L"", buf, 32, m_optionfile);
 	return _ttoi(buf);
 }
 
-int MRU::Get_y(LPTSTR txt)
+int MRU::Get_y(LPCTSTR txt)
 {
 	TCHAR buf[32] = {};
 	GetPrivateProfileStringW(txt, L"y", L"", buf, 32, m_optionfile);
 	return _ttoi(buf);
 }
-int MRU::Get_w(LPTSTR txt)
+int MRU::Get_w(LPCTSTR txt)
 {
 	TCHAR buf[32] = {};
 	GetPrivateProfileStringW(txt, L"w", L"", buf, 32, m_optionfile);
 	return _ttoi(buf);
 }
-int MRU::Get_h(LPTSTR txt)
+int MRU::Get_h(LPCTSTR txt)
 {
 	TCHAR buf[32] = {};
 	GetPrivateProfileStringW(txt, L"h", L"", buf, 32, m_optionfile);

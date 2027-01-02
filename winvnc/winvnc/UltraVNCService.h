@@ -62,7 +62,7 @@ private:
 	static SERVICE_STATUS serviceStatus;
 	static SERVICE_STATUS_HANDLE serviceStatusHandle;
 	static char service_path[MAX_PATH];	
-	static char* app_name;
+	static const char* app_name;
 	static char cmdtext[256];
 	static char app_path[MAX_PATH];
 	static void monitorSessions();

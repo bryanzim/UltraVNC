@@ -65,7 +65,7 @@ class ModifierKeyReleaser {
     ClientConnection *clientCon;
     UINT extVkey;
     CARD32 keysym;
-    TCHAR *modKeyName;
+    LPCTSTR modKeyName;
 };
 
 

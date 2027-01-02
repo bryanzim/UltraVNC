@@ -27,7 +27,7 @@ IniFile::~IniFile()
 }
 
 bool
-IniFile::WriteString(const char*key1, const char*key2,char *value)
+IniFile::WriteString(const char*key1, const char*key2, const char *value)
 {
 	//vnclog.Print(LL_INTERR, VNCLOG("%s \n"),strIniFile);
 	return (FALSE != WritePrivateProfileString(key1,key2, value,strIniFile));

@@ -46,7 +46,7 @@ void AuthDialog::SetStatusWindow(HWND hwndStatus, const wchar_t* className)
 		m_className[0] = L'\0';
 }
 
-int AuthDialog::DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, char hex[24], char catchphrase[1024])
+int AuthDialog::DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, const char* hex, const char* catchphrase)
 {
 	TCHAR tempchar[10];
 	_tcscpy_s(_host, _countof(_host), IN_host);

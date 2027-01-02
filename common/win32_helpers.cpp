@@ -371,7 +371,7 @@ DynamicFnBase::~DynamicFnBase() {
     FreeLibrary(dllHandle);
 }
 
-bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* szHeader, char* body, char* okStr, char* cancelStr, char* checkbox, BOOL& bCheckboxChecked)
+bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const char* szHeader, const char* body, const char* okStr, const char* cancelStr, const char* checkbox, BOOL& bCheckboxChecked)
 {
     wchar_t w_header[128];
     wchar_t w_body[1024];
@@ -422,7 +422,7 @@ bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* szHeader, char* bod
     return false;
 }
 
-bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* body, char* szHeader, int icon)
+bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const char* body, const char* szHeader, int icon)
 {
     wchar_t w_header[128];
     wchar_t w_body[2048];
@@ -472,7 +472,7 @@ bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* body, char* szHeader,
     return false;
 }
 
-bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, wchar_t* body, wchar_t* szHeader, int icon)
+bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const wchar_t* body, const wchar_t* szHeader, int icon)
 {
     HRESULT hr;
     TASKDIALOGCONFIG tdc = { sizeof(TASKDIALOGCONFIG) };
@@ -517,7 +517,7 @@ bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, wchar_t* body, wchar_t* szH
     return false;
 }
 
-bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, wchar_t* szHeader, wchar_t* body, wchar_t* okStr, wchar_t* cancelStr, wchar_t* checkbox, BOOL& bCheckboxChecked)
+bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const wchar_t* szHeader, const wchar_t* body, const wchar_t* okStr, const wchar_t* cancelStr, const wchar_t* checkbox, BOOL& bCheckboxChecked)
 {
     HRESULT hr;
     TASKDIALOGCONFIG tdc = { sizeof(TASKDIALOGCONFIG) };

@@ -985,7 +985,7 @@ vncDesktop::InitBitmap()
 	show_all_monitors = false;
 	DriverType = NONE;
 	if (VideoBuffer()) {
-		LPSTR driverName = "mv video hook driver2";
+		LPCSTR driverName = "mv video hook driver2";
 		BOOL DriverFound;
 		DEVMODE devmode;
 		FillMemory(&devmode, sizeof(DEVMODE), 0);
@@ -1507,7 +1507,7 @@ vncDesktop::FillDisplayInfo(rfbServerInitMsg *scrinfo)
 
 
 void
-vncDesktop::WriteMessageOnScreen(char * tt, BYTE *scrBuff, UINT scrBuffSize)
+vncDesktop::WriteMessageOnScreen(const char * tt, BYTE *scrBuff, UINT scrBuffSize)
 {
 	// Select the memory bitmap into the memory DC
 	RECT rect;

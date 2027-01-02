@@ -636,7 +636,7 @@ bool SettingsManager::isAdminPasswordSet()
 	return true;
 }
 
-void SettingsManager::setAdminPasswordHash(char* password)
+void SettingsManager::setAdminPasswordHash(const char* password)
 {
 	if (strlen(password) == 0) {
 		iniFile.WriteString("UltraVNC", "hash", "");

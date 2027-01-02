@@ -202,7 +202,7 @@ BOOL GenClientContext(PAUTH_SEQ pAS, PSEC_WINNT_AUTH_IDENTITY pAuthIdentity,
 
    if (!pAS->fInitialized) {
       
-      ss = _AcquireCredentialsHandle(NULL, _T("NTLM"), 
+      ss = _AcquireCredentialsHandle(NULL, (LPTSTR)_T("NTLM"), 
             SECPKG_CRED_OUTBOUND, NULL, pAuthIdentity, NULL, NULL,
             &pAS->hcred, &tsExpiry);
       if (ss < 0) {
@@ -303,7 +303,7 @@ BOOL GenServerContext(PAUTH_SEQ pAS, PVOID pIn, DWORD cbIn, PVOID pOut,
 
    if (!pAS->fInitialized)  {
       
-      ss = _AcquireCredentialsHandle(NULL, _T("NTLM"), 
+      ss = _AcquireCredentialsHandle(NULL, (LPTSTR)_T("NTLM"), 
             SECPKG_CRED_INBOUND, NULL, NULL, NULL, NULL, &pAS->hcred, 
             &tsExpiry);
       if (ss < 0) {
@@ -372,7 +372,7 @@ BOOL GenServerContext(PAUTH_SEQ pAS, PVOID pIn, DWORD cbIn, PVOID pOut,
 
 /////////////////////////////////////////////////////////////////////////////// 
 
-BOOL WINAPI SSPLogonUser(LPTSTR szDomain, LPTSTR szUser, LPTSTR szPassword) {
+BOOL WINAPI SSPLogonUser(LPCTSTR szDomain, LPCTSTR szUser, LPCTSTR szPassword) {
 
    AUTH_SEQ    asServer   = {0};
    AUTH_SEQ    asClient   = {0};
@@ -394,7 +394,7 @@ BOOL WINAPI SSPLogonUser(LPTSTR szDomain, LPTSTR szUser, LPTSTR szPassword) {
          __leave;
 
       // Get max token size
-      _QuerySecurityPackageInfo(_T("NTLM"), &pSPI);
+      _QuerySecurityPackageInfo((LPTSTR)_T("NTLM"), &pSPI);
       cbMaxToken = pSPI->cbMaxToken;
       _FreeContextBuffer(pSPI);
 
@@ -405,11 +405,11 @@ BOOL WINAPI SSPLogonUser(LPTSTR szDomain, LPTSTR szUser, LPTSTR szPassword) {
       // Initialize auth identity structure
       ZeroMemory(&ai, sizeof(ai));
 #if defined(UNICODE) || defined(_UNICODE)
-      ai.Domain = szDomain;
+      ai.Domain = (unsigned short *)szDomain;
       ai.DomainLength = lstrlen(szDomain);
-      ai.User = szUser;
+      ai.User = (unsigned short *)szUser;
       ai.UserLength = lstrlen(szUser);
-      ai.Password = szPassword;
+      ai.Password = (unsigned short *)szPassword;
       ai.PasswordLength = lstrlen(szPassword);
       ai.Flags = SEC_WINNT_AUTH_IDENTITY_UNICODE;
 #else      
@@ -843,7 +843,7 @@ if ( isNT )
 					else printf( "Domain password check Failed \n" );
 				}
 			if (locdom==1 || locdom==3) 
-				if (LU(user,".",password,LOGON32_LOGON_INTERACTIVE,LOGON32_PROVIDER_DEFAULT,&token))
+				if (LU(user,(LPTSTR)".",password,LOGON32_LOGON_INTERACTIVE,LOGON32_PROVIDER_DEFAULT,&token))
 				{
 				passwd_OK=true;
 				if (passwd_OK==TRUE) printf( "Local password check OK \n" );

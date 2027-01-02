@@ -39,7 +39,7 @@ bool UltraVNCService::IsShutdown = false;
 HANDLE UltraVNCService::hEndSessionEvent = NULL;
 HANDLE UltraVNCService::hEvent = NULL;
 int UltraVNCService::clear_console = 0;
-char* UltraVNCService::app_name = "UltraVNC";
+const char* UltraVNCService::app_name = "UltraVNC";
 char  UltraVNCService::cmdtext[256]{};
 char UltraVNCService::configfilename[MAX_PATH] = "";
 char UltraVNCService::inifile[MAX_PATH] = "";
@@ -522,7 +522,7 @@ void UltraVNCService::Set_Safemode()
 			strcpy_s(parameters,"/set safeboot network");
 			SHELLEXECUTEINFO shExecInfo;
 			shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-			shExecInfo.fMask = NULL;
+			shExecInfo.fMask = 0;
 			shExecInfo.hwnd = GetForegroundWindow();
 			shExecInfo.lpVerb = "runas";
 			shExecInfo.lpFile = exe_file_name;
@@ -552,7 +552,7 @@ void UltraVNCService::Set_Safemode()
 						strcpy_s(parameters,"/set safeboot network");
 						SHELLEXECUTEINFO shExecInfo;
 						shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-						shExecInfo.fMask = NULL;
+						shExecInfo.fMask = 0;
 						shExecInfo.hwnd = GetForegroundWindow();
 						shExecInfo.lpVerb = "runas";
 						shExecInfo.lpFile = exe_file_name;
@@ -575,7 +575,7 @@ void UltraVNCService::Set_Safemode()
 					strcpy_s(parameters,"/set safeboot network");
 					SHELLEXECUTEINFO shExecInfo;
 					shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-					shExecInfo.fMask = NULL;
+					shExecInfo.fMask = 0;
 					shExecInfo.hwnd = GetForegroundWindow();
 					shExecInfo.lpVerb = "runas";
 					shExecInfo.lpFile = exe_file_name;
@@ -598,7 +598,7 @@ void UltraVNCService::Set_Safemode()
 				strcpy_s(parameters,"/set safeboot network");
 				SHELLEXECUTEINFO shExecInfo;
 				shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-				shExecInfo.fMask = NULL;
+				shExecInfo.fMask = 0;
 				shExecInfo.hwnd = GetForegroundWindow();
 				shExecInfo.lpVerb = "runas";
 				shExecInfo.lpFile = exe_file_name;
@@ -673,7 +673,7 @@ void UltraVNCService::Reboot_with_force_reboot_elevated()
 	GetModuleFileName(0, exe_file_name, MAX_PATH);
 	SHELLEXECUTEINFO shExecInfo;
 	shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-	shExecInfo.fMask = NULL;
+	shExecInfo.fMask = 0;
 	shExecInfo.hwnd = GetForegroundWindow();
 	shExecInfo.lpVerb = "runas";
 	shExecInfo.lpFile = exe_file_name;
@@ -700,7 +700,7 @@ void UltraVNCService::Reboot_in_safemode_elevated()
 	GetModuleFileName(0, exe_file_name, MAX_PATH);
 	SHELLEXECUTEINFO shExecInfo;
 	shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-	shExecInfo.fMask = NULL;
+	shExecInfo.fMask = 0;
 	shExecInfo.hwnd = GetForegroundWindow();
 	shExecInfo.lpVerb = "runas";
 	shExecInfo.lpFile = exe_file_name;
@@ -759,7 +759,7 @@ void UltraVNCService::Restore_safemode()
 			strcpy_s(parameters,"/deletevalue safeboot");
 			SHELLEXECUTEINFO shExecInfo;
 			shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-			shExecInfo.fMask = NULL;
+			shExecInfo.fMask = 0;
 			shExecInfo.hwnd = GetForegroundWindow();
 			shExecInfo.lpVerb = "runas";
 			shExecInfo.lpFile = exe_file_name;
@@ -788,7 +788,7 @@ void UltraVNCService::Restore_safemode()
 						strcpy_s(parameters,"/deletevalue safeboot");
 						SHELLEXECUTEINFO shExecInfo;
 						shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-						shExecInfo.fMask = NULL;
+						shExecInfo.fMask = 0;
 						shExecInfo.hwnd = GetForegroundWindow();
 						shExecInfo.lpVerb = "runas";
 						shExecInfo.lpFile = exe_file_name;
@@ -811,7 +811,7 @@ void UltraVNCService::Restore_safemode()
 					strcpy_s(parameters,"/deletevalue safeboot");
 					SHELLEXECUTEINFO shExecInfo;
 					shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-					shExecInfo.fMask = NULL;
+					shExecInfo.fMask = 0;
 					shExecInfo.hwnd = GetForegroundWindow();
 					shExecInfo.lpVerb = "runas";
 					shExecInfo.lpFile = exe_file_name;
@@ -834,7 +834,7 @@ void UltraVNCService::Restore_safemode()
 				strcpy_s(parameters,"/deletevalue safeboot");
 				SHELLEXECUTEINFO shExecInfo;
 				shExecInfo.cbSize = sizeof(SHELLEXECUTEINFO);
-				shExecInfo.fMask = NULL;
+				shExecInfo.fMask = 0;
 				shExecInfo.hwnd = GetForegroundWindow();
 				shExecInfo.lpVerb = "runas";
 				shExecInfo.lpFile = exe_file_name;
@@ -1221,7 +1221,7 @@ BOOL UltraVNCService::LaunchProcessWin(DWORD dwSessionId, bool preconnect, bool 
 	ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 	StartUPInfo.wShowWindow = SW_SHOW;
 	//StartUPInfo.lpDesktop = "Winsta0\\Winlogon";
-	StartUPInfo.lpDesktop = "Winsta0\\Default";
+	StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 	StartUPInfo.cb = sizeof(STARTUPINFO);
 	SetTBCPrivileges();
 	createWinvncExeCall(preconnect, rdpselect);
@@ -1351,7 +1351,7 @@ BOOL UltraVNCService::CreateRemoteSessionProcess(
 	Char2Wchar(lpCommandLine, A_lpCommandLine, 255);
 	ZeroMemory(&StartupInfo, sizeof(STARTUPINFOW));
 	StartupInfo.wShowWindow = SW_SHOW;
-	StartupInfo.lpDesktop = L"Winsta0\\Winlogon";
+	StartupInfo.lpDesktop = (LPWSTR)L"Winsta0\\Winlogon";
 	StartupInfo.cb = sizeof(STARTUPINFOW);
 
 	WCHAR           szWinStaPath[MAX_PATH];

@@ -482,19 +482,19 @@ BOOL CALLBACK DlgProc(HWND hwndDlg, UINT uMsg,
 
 			TCITEM item;
 			item.mask = TCIF_TEXT; 
-			item.pszText="Network";
+			item.pszText=(LPSTR)"Network";
 			TabCtrl_InsertItem(m_hTab, 0, &item);
-			item.pszText = "Security";
+			item.pszText = (LPSTR)"Security";
 			TabCtrl_InsertItem(m_hTab, 1, &item);
-			item.pszText = "Input/FileTransfer";
+			item.pszText = (LPSTR)"Input/FileTransfer";
 			TabCtrl_InsertItem(m_hTab, 2, &item);
-			item.pszText = "Connections";
+			item.pszText = (LPSTR)"Connections";
 			TabCtrl_InsertItem(m_hTab, 3, &item);
-			item.pszText = "Screen Capture";
+			item.pszText = (LPSTR)"Screen Capture";
 			TabCtrl_InsertItem(m_hTab, 4, &item);
-			item.pszText = "Misc/logging";
+			item.pszText = (LPSTR)"Misc/logging";
 			TabCtrl_InsertItem(m_hTab, 5, &item);
-			item.pszText = "Service";
+			item.pszText = (LPSTR)"Service";
 			TabCtrl_InsertItem(m_hTab, 6, &item);
 
 			hTab0dialog = CreateDialogParam(hInst,

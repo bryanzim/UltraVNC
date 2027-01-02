@@ -1169,7 +1169,7 @@ void FileTransfer::AddFileToFileList(HWND hWnd, int nListId, WIN32_FIND_DATA& fd
 		SubW.mask = LVIF_TEXT;
 		SubW.iItem = nItem;
 		SubW.iSubItem = 1;
-		SubW.pszText = L"Folder";
+				SubW.pszText = (LPWSTR)L"Folder";
 		SendMessageW(hWndList, LVM_SETITEMW, 0, (LPARAM)&SubW);
 
 		// For remote items: server sets dwReserved0=rfbFD_INACCESSIBLE when subfolder can't be read
@@ -2582,10 +2582,12 @@ void FileTransfer::SetGlobalCount()
 //
 // Display current status and add it to the history combo box
 //
-void FileTransfer::SetStatus(LPWSTR szStatus)
+void FileTransfer::SetStatus(LPCWSTR szStatus)
 {
-	if (wcslen(szStatus) > (512 + 256 - 1))
-		szStatus[768] = L'\0';
+	wchar_t statusCopy[800];
+	wcsncpy_s(statusCopy, 800, szStatus, _TRUNCATE);
+	if (wcslen(statusCopy) > (512 + 256 - 1))
+		statusCopy[768] = L'\0';
 
 	//	vnclog.Print(0, _T("SetStatus\n"));
 	// time_t lTime;
@@ -2594,12 +2596,12 @@ void FileTransfer::SetStatus(LPWSTR szStatus)
 
 	wchar_t szHist[800];
 
-	SetDlgItemTextW(hWnd, IDC_STATUS, szStatus);
+	SetDlgItemTextW(hWnd, IDC_STATUS, statusCopy);
 	_tzset();
 	// time(&lTime);
 	_strdate_s(dbuffer);
 	_strtime_s(tbuffer);
-	_snwprintf_s(szHist, 800, _TRUNCATE, L" > %hs %hs - %s", dbuffer, tbuffer/*ctime(&lTime)*/, szStatus);
+	_snwprintf_s(szHist, 800, _TRUNCATE, L" > %hs %hs - %s", dbuffer, tbuffer/*ctime(&lTime)*/, statusCopy);
 	{
 		COMBOBOXINFO cbi;
 		cbi.cbSize = sizeof cbi;
@@ -6117,7 +6119,7 @@ BOOL CALLBACK FileTransfer::FileTransferDlgProc(  HWND hWnd,  UINT uMsg,  WPARAM
 									rc.left = LVIR_BOUNDS;  // Use BOUNDS for subitems, not LABEL
 									rc.top = lpNmlvcd->iSubItem;
 									SendMessageW(lpNmlvcd->nmcd.hdr.hwndFrom, LVM_GETSUBITEMRECT,
-										(WPARAM)lpNmlvcd->nmcd.dwItemSpec, (LPARAM)&rc);
+										(WPARAM)(INT_PTR)lpNmlvcd->nmcd.dwItemSpec, (LPARAM)&rc);
 									// Use actual selection state from ListView
 									BOOL bSelected = (ListView_GetItemState(lpNmlvcd->nmcd.hdr.hwndFrom,
 										(int)lpNmlvcd->nmcd.dwItemSpec, LVIS_SELECTED) & LVIS_SELECTED) != 0;

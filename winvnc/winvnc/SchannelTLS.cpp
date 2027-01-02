@@ -320,7 +320,7 @@ bool SchannelTLS::ServerHandshake(VSocket* sock)
     // Acquire credentials
     TimeStamp tsExpiry;
     SECURITY_STATUS ss = AcquireCredentialsHandleW(
-        nullptr, UNISP_NAME_W,
+        nullptr, (LPWSTR)UNISP_NAME_W,
         SECPKG_CRED_INBOUND, nullptr, &sc,
         nullptr, nullptr, &m_credHandle, &tsExpiry);
 

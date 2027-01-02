@@ -109,7 +109,7 @@ bool ControlUPnPPorts(bool open)
 					hr = CoCreateInstance(__uuidof(NetFwOpenPort), NULL, CLSCTX_INPROC_SERVER, __uuidof(INetFwOpenPort), (void**)&iport);
 					if(SUCCEEDED(hr))
 					{
-						iport->put_Name(L"UPnP TCP 2869");
+						iport->put_Name((BSTR)L"UPnP TCP 2869");
 						iport->put_Port(2869L);
 						iport->put_Protocol(NET_FW_IP_PROTOCOL_TCP);
 						iport->put_Scope(NET_FW_SCOPE_LOCAL_SUBNET);
@@ -130,7 +130,7 @@ bool ControlUPnPPorts(bool open)
 					hr = CoCreateInstance(__uuidof(NetFwOpenPort), NULL, CLSCTX_INPROC_SERVER, __uuidof(INetFwOpenPort), (void**)&iport);
 					if(SUCCEEDED(hr))
 					{
-						iport->put_Name(L"UPnP UDP 1900");
+						iport->put_Name((BSTR)L"UPnP UDP 1900");
 						iport->put_Port(1900L);
 						iport->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
 						iport->put_Scope(NET_FW_SCOPE_LOCAL_SUBNET);

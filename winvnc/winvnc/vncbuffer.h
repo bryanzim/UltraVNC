@@ -75,7 +75,7 @@ public:
 	BOOL IsShapeCleared();
 	void SetAllMonitors(bool all);
 	bool  IsAllMonitors();
-	void WriteMessageOnScreen(char*);
+	void WriteMessageOnScreen(const char*);
 	void WriteMessageOnScreenPreConnect();
 
 	// sf@2005 - Grey Palette

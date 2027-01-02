@@ -78,7 +78,7 @@ bool CredentialManager::WriteVncPassword(const wchar_t* host, int port, const ch
     cred.Persist = CRED_PERSIST_LOCAL_MACHINE;
     cred.CredentialBlobSize = (DWORD)pwLen;
     cred.CredentialBlob = (LPBYTE)password;
-    cred.UserName = L"UltraVNC";
+    cred.UserName = (LPWSTR)L"UltraVNC";
 
     return (CredWriteW(&cred, 0) != FALSE);
 }

@@ -106,19 +106,19 @@ void SessionDialog::SettingsToUI(bool initMruNeeded)
 	InitDlgProc(true, initMruNeeded);		
 }
 
-void SessionDialog::saveInt(wchar_t *name, int value, wchar_t *fname) 
+void SessionDialog::saveInt(const wchar_t *name, int value, const wchar_t *fname) 
 {
   wchar_t buf[10];
   swprintf_s(buf, 10, L"%d", value); 
   WritePrivateProfileStringW(L"options", name, buf, fname);
 }
 
-int SessionDialog::readInt(wchar_t *name, int defval, wchar_t *fname)
+int SessionDialog::readInt(const wchar_t *name, int defval, const wchar_t *fname)
 {
   return GetPrivateProfileIntW(L"options", name, defval, fname);
 }
 
-void SessionDialog::SaveToFile(wchar_t *fname, bool asDefault)
+void SessionDialog::SaveToFile(const wchar_t *fname, bool asDefault)
 {
 	int ret;
 	wchar_t buf[32];
@@ -213,7 +213,7 @@ void SessionDialog::SaveToFile(wchar_t *fname, bool asDefault)
 	saveInt(L"sponsor",				g_disable_sponsor,	fname);
 	saveInt(L"PreemptiveUpdates",	preemptiveUpdates, fname);
 }
-void SessionDialog::LoadFromFile(wchar_t *fname)
+void SessionDialog::LoadFromFile(const wchar_t *fname)
 {
   for (int i = rfbEncodingRaw; i<= LASTENCODING; i++) {
     wchar_t buf[128];
@@ -694,7 +694,7 @@ void SessionDialog::getAppData(wchar_t * buffer)
 	BOOL result = SHGetSpecialFolderPathW( NULL, buffer, CSIDL_APPDATA, false );
 }
 
-void SessionDialog::IfHostExistLoadSettings(wchar_t *hostname)
+void SessionDialog::IfHostExistLoadSettings(const wchar_t *hostname)
 {
 	//SetDefaults();
 	TCHAR tmphost[MAX_HOST_NAME_LEN];

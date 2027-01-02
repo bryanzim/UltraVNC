@@ -40,7 +40,7 @@ typedef BOOL (WINAPI* pEnumDisplayDevices)(PVOID,DWORD,PVOID,DWORD);
 
 
 ///////////////////////////////////////////////////////////////////
-BOOL GetDllProductVersion(char* dllName, char *vBuffer, int size)
+BOOL GetDllProductVersion(const char* dllName, char *vBuffer, int size)
 {
    char *versionInfo;
    void *lpBuffer;
@@ -97,7 +97,7 @@ CheckVideoDriver(bool Box)
 		typedef BOOL (WINAPI* pEnumDisplayDevices)(PVOID,DWORD,PVOID,DWORD);
 		HDC m_hrootdc=NULL;
 		pEnumDisplayDevices pd;
-		LPSTR driverName = "mv video hook driver2";
+		LPCSTR driverName = "mv video hook driver2";
 		BOOL DriverFound;
 		DEVMODE devmode;
 		FillMemory(&devmode, sizeof(DEVMODE), 0);

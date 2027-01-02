@@ -105,7 +105,7 @@ BOOL CUGP(char * userin,char *password,char *machine,char *groupin,int locdom)
 			delete [] myPath;
 			return result;
 		}
-	hr = pObject->Get(L"defaultNamingContext",&var);
+	hr = pObject->Get((BSTR)L"defaultNamingContext",&var);
 
 	if (SUCCEEDED(hr))
 		{
@@ -246,7 +246,7 @@ HRESULT FindUserByName(IDirectorySearch *pSearchBase, //Container to search
         return hr;
 	// Set attributes to return
 	CONST DWORD dwAttrNameSize = 1;
-    LPOLESTR pszAttribute[dwAttrNameSize] = {L"ADsPath"};
+    LPOLESTR pszAttribute[dwAttrNameSize] = {(LPOLESTR)L"ADsPath"};
 
     // Execute the search
     hr = pSearchBase->ExecuteSearch(pszSearchFilter,
@@ -328,7 +328,7 @@ HRESULT FindGroup(IDirectorySearch *pSearchBase, //Container to search
         return hr;
 	// Set attributes to return
 	CONST DWORD dwAttrNameSize = 1;
-    LPOLESTR pszAttribute[dwAttrNameSize] = {L"ADsPath"};
+    LPOLESTR pszAttribute[dwAttrNameSize] = {(LPOLESTR)L"ADsPath"};
 
     // Execute the search
     hr = pSearchBase->ExecuteSearch(pszSearchFilter,
@@ -591,7 +591,7 @@ HRESULT GetObjectGuid(IDirectoryObject * pDO,BSTR &bsGuid)
  
     GUID *pObjectGUID   = NULL;
     PADS_ATTR_INFO      pAttributeEntries;
-    LPWSTR              pAttributeName = L"objectGUID";  // Get the GUID for the object.
+    LPWSTR              pAttributeName = (LPWSTR)L"objectGUID";  // Get the GUID for the object.
     DWORD               dwAttributesReturned = 0;
     HRESULT             hr;
 

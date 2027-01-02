@@ -270,7 +270,7 @@ void
 		secAttr.lpSecurityDescriptor = pSecDesc;
 }
 
-bool comm_serv::Init(char *name,int IN_datasize_IN,int IN_datasize_OUT,bool app,bool master)
+bool comm_serv::Init(const char *name,int IN_datasize_IN,int IN_datasize_OUT,bool app,bool master)
 {
 	datasize_IN = IN_datasize_IN;
 	datasize_OUT = IN_datasize_OUT;

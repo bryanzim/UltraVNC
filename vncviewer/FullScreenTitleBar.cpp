@@ -126,7 +126,7 @@ void CTitleBar::Init()
 	//Create font
 	Font = CreateFont(-MulDiv(tbFontSize, dpi, 72), 0, 0, 0, 0, FALSE, 0, 0, 0, 0, 0, 0, 0, tbFont);
 
-	Text = _T(""); //No text at startup...
+	Text = (LPTSTR)_T(""); //No text at startup...
 
 	m_hWnd=nullptr;
 
@@ -915,7 +915,7 @@ void CTitleBar::MoveToMonitor(HMONITOR hMonitor)
 }
 
 //***************************************************************************************
-void CTitleBar::CreateToolTipForRect(HWND hwndParent, HWND hwndTip, LPTSTR text)
+void CTitleBar::CreateToolTipForRect(HWND hwndParent, HWND hwndTip, LPCTSTR text)
 {
     hwndTip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, NULL, 
                                  WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP, 
@@ -927,7 +927,7 @@ void CTitleBar::CreateToolTipForRect(HWND hwndParent, HWND hwndTip, LPTSTR text)
     ti.uFlags   = TTF_SUBCLASS;
     ti.hwnd     = hwndParent;
     ti.hinst    = hInstance;
-    ti.lpszText = text;    
+    ti.lpszText = (LPTSTR)text;    
     GetClientRect (hwndParent, &ti.rect);
     SendMessage(hwndTip, TTM_ADDTOOL, 0, (LPARAM) (LPTOOLINFO) &ti); 
 } 

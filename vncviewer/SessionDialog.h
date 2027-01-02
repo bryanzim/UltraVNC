@@ -147,13 +147,13 @@ public:
 	void SaveConnection(HWND hwnd, bool saveAs);
 	void SettingsFromUI();
 	void SettingsToUI(bool initMruNeeded = true);
-	void SaveToFile(wchar_t *fname, bool SaveToFile = false);
-	void saveInt(wchar_t *name, int value, wchar_t *fname); 
-	void LoadFromFile(wchar_t *fname);
+	void SaveToFile(const wchar_t *fname, bool SaveToFile = false);
+	void saveInt(const wchar_t *name, int value, const wchar_t *fname); 
+	void LoadFromFile(const wchar_t *fname);
 	void overwriteCommandLine();
-	int readInt(wchar_t *name, int defval, wchar_t *fname);
+	int readInt(const wchar_t *name, int defval, const wchar_t *fname);
 	void getAppData(wchar_t * buffer);
-	void IfHostExistLoadSettings(wchar_t *filename);
+	void IfHostExistLoadSettings(const wchar_t *filename);
 	void SetDefaults();
 	VNCOptions *m_pOpt;
 	void StartListener();

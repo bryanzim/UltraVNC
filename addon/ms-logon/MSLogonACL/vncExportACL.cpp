@@ -157,7 +157,7 @@ void vncExportACL::PrintSid(PSID psid)
 void vncExportACL::PrintAce(int index, PACL acl){
 
 	ACE_HEADER *ace;
-	TCHAR *type;
+	LPCTSTR type;
 	PSID psid;
 
 	if (!GetAce(acl, index, (void **) &ace)) {

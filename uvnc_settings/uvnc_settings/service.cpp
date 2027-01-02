@@ -30,7 +30,7 @@
 static char service_path[MAX_PATH];
 static char service_file[MAX_PATH];
 char service_name[256]="uvnc_service";
-char *app_name = "UltraVNC";
+const char *app_name = "UltraVNC";
 #define VNCDEPENDENCIES    "Tcpip\0\0"
 
 

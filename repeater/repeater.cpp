@@ -216,7 +216,7 @@ fatal( const char *fmt, ... )
 }
 
 void
-report_bytes( char *prefix, char *buf, int len )
+report_bytes( const char *prefix, char *buf, int len )
 {
     debug( "%s", prefix );
     while ( 0 < len ) {

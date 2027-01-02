@@ -13,7 +13,7 @@
 #include "videodriver.h"
 #include <strsafe.h>
 
-LPSTR driverName = "mv video hook driver2";
+LPCSTR driverName = "mv video hook driver2";
 
 #define MAP1 1030
 #define UNMAP1 1031
@@ -534,7 +534,7 @@ bool VideoDriver::mirror_driver_attach_XP(int x, int y, int w, int h)
 HDC VideoDriver::getDcMirror()
 {
 	HDC m_hrootdc = NULL;
-	LPSTR driverName = "mv video hook driver2";
+	LPCSTR driverName = "mv video hook driver2";
 	BOOL DriverFound;
 	DEVMODE devmode;
 	FillMemory(&devmode, sizeof(DEVMODE), 0);

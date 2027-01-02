@@ -38,11 +38,11 @@ HINSTANCE SafeGetWindowInstance(HWND hWnd);
 LONG SafeGetWindowProc(HWND hWnd);
 void SafeSetWindowProc(HWND hWnd, LONG_PTR pWndProc);
 
-bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* szHeader, char* body, char* okStr, char* cancelStr, char* checkbox, BOOL& bCheckboxChecked);
-bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, char* body, char* szHeader, int icon);
+bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const char* szHeader, const char* body, const char* okStr, const char* cancelStr, const char* checkbox, BOOL& bCheckboxChecked);
+bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const char* body, const char* szHeader, int icon);
 // Unicode overloads
-bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, wchar_t* szHeader, wchar_t* body, wchar_t* okStr, wchar_t* cancelStr, wchar_t* checkbox, BOOL& bCheckboxChecked);
-bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, wchar_t* body, wchar_t* szHeader, int icon);
+bool yesnoUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const wchar_t* szHeader, const wchar_t* body, const wchar_t* okStr, const wchar_t* cancelStr, const wchar_t* checkbox, BOOL& bCheckboxChecked);
+bool yesUVNCMessageBox(HINSTANCE hInst, HWND m_hWnd, const wchar_t* body, const wchar_t* szHeader, int icon);
 
 void close_handle(HANDLE& h);
 

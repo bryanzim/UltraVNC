@@ -371,7 +371,7 @@ static struct LIST {
   char txt[1]; 
 } *head=NULL, *tail=NULL;
 
-void win_log(char *line) { 	
+void win_log(const char *line) { 	
     struct LIST *curr=NULL;
     int len;
     static int log_len=0;

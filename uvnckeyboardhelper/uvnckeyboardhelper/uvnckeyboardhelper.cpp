@@ -58,7 +58,7 @@ void
 		secAttr.lpSecurityDescriptor = &secDesc;
 		InitializeSecurityDescriptor(secAttr.lpSecurityDescriptor, SECURITY_DESCRIPTOR_REVISION);
 		SetSecurityDescriptorDacl(secAttr.lpSecurityDescriptor, TRUE, 0, FALSE);
-		TCHAR * szSD = TEXT("D:")       // Discretionary ACL
+		LPCTSTR szSD = TEXT("D:")       // Discretionary ACL
 			//TEXT("(D;OICI;GA;;;BG)")     // Deny access to built-in guests
 			//TEXT("(D;OICI;GA;;;AN)")     // Deny access to anonymous logon
 			TEXT("(A;OICI;GRGWGX;;;AU)") // Allow read/write/execute to authenticated users
@@ -81,7 +81,7 @@ void
 		}
 }
 
-bool comm_serv::Init(char *name,int IN_datasize_IN,int IN_datasize_OUT,bool app,bool master)
+bool comm_serv::Init(const char *name,int IN_datasize_IN,int IN_datasize_OUT,bool app,bool master)
 {
 	datasize_IN=IN_datasize_IN;
 	datasize_OUT=IN_datasize_OUT;
@@ -92,7 +92,7 @@ bool comm_serv::Init(char *name,int IN_datasize_IN,int IN_datasize_OUT,bool app,
 		secAttr.lpSecurityDescriptor = &secDesc;
 		InitializeSecurityDescriptor(secAttr.lpSecurityDescriptor, SECURITY_DESCRIPTOR_REVISION);
 		SetSecurityDescriptorDacl(secAttr.lpSecurityDescriptor, TRUE, 0, FALSE);
-		TCHAR * szSD = TEXT("D:")       // Discretionary ACL
+		LPCTSTR szSD = TEXT("D:")       // Discretionary ACL
 			//TEXT("(D;OICI;GA;;;BG)")     // Deny access to built-in guests
 			//TEXT("(D;OICI;GA;;;AN)")     // Deny access to anonymous logon
 			TEXT("(A;OICI;GRGWGX;;;AU)") // Allow read/write/execute to authenticated users

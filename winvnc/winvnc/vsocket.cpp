@@ -163,7 +163,7 @@ VSocket::~VSocket()
 ////////////////////////////////////////////////////////////////
 
 VBool
-VSocket::CreateConnect(const VString address, const VCard port)
+VSocket::CreateConnect(const char* address, const VCard port)
 {
 	const int one = 1;
 	int RetVal;
@@ -220,7 +220,7 @@ VSocket::CreateConnect(const VString address, const VCard port)
 	return VTrue;
 }
 VBool
-VSocket::CreateBindConnect(const VString address, const VCard port)
+VSocket::CreateBindConnect(const char* address, const VCard port)
 {
 	const int one = 1;
 	int RetVal;
@@ -578,7 +578,7 @@ VSocket::Bind(const VCard port, const VBool localOnly)
 
 ////////////////////////////
 VBool
-VSocket::Connect(const VString address, const VCard port)
+VSocket::Connect(const char* address, const VCard port)
 {
   // Check the socket
   if (sock == INVALID_SOCKET)
@@ -828,7 +828,7 @@ VSocket::GetPeerNameIPV6(bool naam)
 {
 	if (sock4 != INVALID_SOCKET) return GetPeerName4(naam);
 	if (sock6 != INVALID_SOCKET) return GetPeerName6(naam);
-	return "<unavailable>";
+	return (VString)"<unavailable>";
 }
 VString
 VSocket::GetPeerName4(bool naam)
@@ -844,7 +844,7 @@ VSocket::GetPeerName4(bool naam)
 
 	name = inet_ntoa(address);
 	if (name == NULL)
-		return "<unavailable>";
+		return (VString)"<unavailable>";
 	else
 		return name;
 }
@@ -863,7 +863,7 @@ VSocket::GetPeerName6(bool naam)
 	getpeername(sock6, (struct sockaddr *)&sockinfo, &sockinfosize);
 	memcpy(&address, &sockinfo.sin6_addr, sizeof(address));
 	inet_ntop(AF_INET6, &address, straddr, sizeof(straddr));
-	if (strlen(straddr) == 0) return "<unavailable>";
+	if (strlen(straddr) == 0) return (VString)"<unavailable>";
 	else
 		return straddr;
 }
@@ -894,7 +894,7 @@ VSocket::GetPeerNameIPV4(bool naam)
 
 	name = inet_ntoa(address);;
 	if (name == NULL)
-		return "<unavailable>";
+		return (VString)"<unavailable>";
 	else
 		return name;
 }
@@ -916,7 +916,7 @@ VSocket::GetSockNameIPV6()
 {
 	if (sock4 != INVALID_SOCKET ) return GetSockName4();
 	if (sock6 != INVALID_SOCKET ) return GetSockName6();
-	return "<unavailable>";
+	return (VString)"<unavailable>";
 }
 
 VString
@@ -933,7 +933,7 @@ VSocket::GetSockName4()
 
 	name = inet_ntoa(address);
 	if (name == NULL)
-		return "<unavailable>";
+		return (VString)"<unavailable>";
 	else
 		return name;
 }
@@ -953,7 +953,7 @@ VSocket::GetSockName6()
 	memcpy(&address, &sockinfo.sin6_addr, sizeof(address));
 	inet_ntop(AF_INET6, &address, straddr2, sizeof(straddr2));
 
-	if (strlen(straddr2) == 0) return "<unavailable>";
+	if (strlen(straddr2) == 0) return (VString)"<unavailable>";
 	else
 		return straddr2;
 }
@@ -972,7 +972,7 @@ VSocket::GetSockNameIPV4()
 
 	name = inet_ntoa(address);
 	if (name == NULL)
-		return "<unavailable>";
+		return (VString)"<unavailable>";
 	else
 		return name;
 }
@@ -1126,7 +1126,7 @@ bool VSocket::GetPeerAddress(char *address, int size)
 ////////////////////////////
 
 VCard32
-VSocket::Resolve4(const VString address)
+VSocket::Resolve4(const char* address)
 {
 	VCard32 addr;
 
@@ -1153,7 +1153,7 @@ VSocket::Resolve4(const VString address)
 	return addr;
 }
 bool
-VSocket::Resolve6(const VString address, in6_addr *addr)
+VSocket::Resolve6(const char* address, in6_addr *addr)
 {
 	struct addrinfo hint, *info = 0;
 	memset(&hint, 0, sizeof(hint));
@@ -1204,7 +1204,7 @@ VSocket::Resolve6(const VString address, in6_addr *addr)
 }
 
 VCard32
-VSocket::Resolve(const VString address)
+VSocket::Resolve(const char* address)
 {
   VCard32 addr;
 

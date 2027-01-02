@@ -58,19 +58,19 @@ void RulesListView::init(HWND hListView)
 					switch (token[0])
 					{
 					case '-':
-						lvItem.pszText = "Refuse";  // Item text
+						lvItem.pszText = (LPSTR)"Refuse";  // Item text
 						ListView_InsertItem(hListView, &lvItem);
 						break;
 					case '+':
-						lvItem.pszText = "Allow";  // Item text
+						lvItem.pszText = (LPSTR)"Allow";  // Item text
 						ListView_InsertItem(hListView, &lvItem);
 						break;
 					case '?':
-						lvItem.pszText = "Query";  // Item text
+						lvItem.pszText = (LPSTR)"Query";  // Item text
 						ListView_InsertItem(hListView, &lvItem);
 						break;
 					default:
-						lvItem.pszText = "Refuse";  // Item text							
+						lvItem.pszText = (LPSTR)"Refuse";  // Item text							
 						ListView_InsertItem(hListView, &lvItem);
 					}
 				}
@@ -95,19 +95,19 @@ void RulesListView::addItem(char* caption)
 	switch (caption[0])
 	{
 	case '-':
-		lvItem.pszText = "Refuse";  // Item text
+		lvItem.pszText = (LPSTR)"Refuse";  // Item text
 		ListView_InsertItem(hListView, &lvItem);
 		break;
 	case '+':
-		lvItem.pszText = "Allow";  // Item text
+		lvItem.pszText = (LPSTR)"Allow";  // Item text
 		ListView_InsertItem(hListView, &lvItem);
 		break;
 	case '?':
-		lvItem.pszText = "Query";  // Item text
+		lvItem.pszText = (LPSTR)"Query";  // Item text
 		ListView_InsertItem(hListView, &lvItem);
 		break;
 	default:
-		lvItem.pszText = "Refuse";  // Item text							
+		lvItem.pszText = (LPSTR)"Refuse";  // Item text							
 		ListView_InsertItem(hListView, &lvItem);
 	}
 	char restOfString[1024];
@@ -126,20 +126,20 @@ void RulesListView::updateItem(int index, char* caption)
 	switch (caption[0])
 	{
 	case '-':
-		lvItem.pszText = "Refuse";  // Item text
-		ListView_SetItemText(hListView, index, 0, "Refuse");
+		lvItem.pszText = (LPSTR)"Refuse";  // Item text
+		ListView_SetItemText(hListView, index, 0, (char*)"Refuse");
 		break;
 	case '+':
-		lvItem.pszText = "Allow";  // Item text
-		ListView_SetItemText(hListView, index, 0, "Allow");
+		lvItem.pszText = (LPSTR)"Allow";  // Item text
+		ListView_SetItemText(hListView, index, 0, (char*)"Allow");
 		break;
 	case '?':
-		lvItem.pszText = "Query";  // Item text
-		ListView_SetItemText(hListView, index, 0, "Query");
+		lvItem.pszText = (LPSTR)"Query";  // Item text
+		ListView_SetItemText(hListView, index, 0, (char*)"Query");
 		break;
 	default:
-		lvItem.pszText = "Refuse";  // Item text							
-		ListView_SetItemText(hListView, index, 0, "Refuse");
+		lvItem.pszText = (LPSTR)"Refuse";  // Item text							
+		ListView_SetItemText(hListView, index, 0, (char*)"Refuse");
 	}
 	char restOfString[1024];
 	strcpy_s(restOfString, caption + 1);

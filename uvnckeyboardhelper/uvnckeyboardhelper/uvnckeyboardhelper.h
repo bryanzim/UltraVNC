@@ -28,7 +28,7 @@ class comm_serv
 public:
     comm_serv();
 	virtual ~comm_serv();
-	bool Init(char *name,int datasize_IN,int datasize_OUT,bool app,bool master);
+	bool Init(const char *name,int datasize_IN,int datasize_OUT,bool app,bool master);
 	HANDLE GetEvent();
 	char *Getsharedmem();
 	void ReadData(char *databuffer);

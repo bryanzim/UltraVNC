@@ -18,7 +18,7 @@ class AuthDialog
 public:
 	AuthDialog();
 	virtual ~AuthDialog();
-	int DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, char hex[24] ="", char catchphrase[1024] ="");
+	int DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, const char* hex ="", const char* catchphrase ="");
 	void SetStatusWindow(HWND hwndStatus, const wchar_t* className);
 	char m_passwd[256];
 	char m_domain[256];

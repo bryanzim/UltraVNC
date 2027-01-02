@@ -203,7 +203,7 @@ vncMenu::vncMenu(vncServer* server)
 	wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
 	wndclass.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
 	wndclass.lpszMenuName = (const char*)NULL;
-	wndclass.lpszClassName = MENU_CLASS_NAME;
+	wndclass.lpszClassName = (LPSTR)MENU_CLASS_NAME;
 	wndclass.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
 
 	RegisterClassEx(&wndclass);
@@ -670,7 +670,7 @@ void vncMenu::Shutdown(bool kill_client)
 	if (kill_client) m_server->KillAuthClients();
 	G_MENU_HWND = NULL;
 }
-bool vncMenu::OpenWebpageFromService( char * cmdline)
+bool vncMenu::OpenWebpageFromService( const char * cmdline)
 {
 	char dir[MAX_PATH];
 	strcpy_s(dir, cmdline);
@@ -699,7 +699,7 @@ bool vncMenu::OpenWebpageFromService( char * cmdline)
 					si.cb = sizeof(STARTUPINFO);
 					si.dwFlags = STARTF_USESHOWWINDOW;
 					si.wShowWindow = FALSE;
-					si.lpDesktop = "winsta0\\default";
+					si.lpDesktop = (LPSTR)"winsta0\\default";
 					DWORD dwCreationFlags = NORMAL_PRIORITY_CLASS | CREATE_UNICODE_ENVIRONMENT;
 					if (CreateProcessAsUser(hToken2, NULL, dir, NULL, NULL, FALSE,
 						dwCreationFlags, environment, NULL, &si, &pi)) {
@@ -743,7 +743,7 @@ bool vncMenu::OpenWebpageFromApp(int iMsg)
 	ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 	ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 	StartUPInfo.wShowWindow = SW_SHOW;
-	StartUPInfo.lpDesktop = "Winsta0\\Default";
+	StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 	StartUPInfo.cb = sizeof(STARTUPINFO);
 	PVOID                lpEnvironment = NULL;
 	if (CreateEnvironmentBlock(&lpEnvironment, hPToken, FALSE))
@@ -993,7 +993,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 			ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 			ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 			StartUPInfo.wShowWindow = SW_SHOW;
-			StartUPInfo.lpDesktop = "Winsta0\\Default";
+			StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 			StartUPInfo.cb = sizeof(STARTUPINFO);
 
 			CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
@@ -1025,7 +1025,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 			ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 			ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 			StartUPInfo.wShowWindow = SW_SHOW;
-			StartUPInfo.lpDesktop = "Winsta0\\Default";
+			StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 			StartUPInfo.cb = sizeof(STARTUPINFO);
 
 			CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
@@ -1059,7 +1059,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 			ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 			ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 			StartUPInfo.wShowWindow = SW_SHOW;
-			StartUPInfo.lpDesktop = "Winsta0\\Default";
+			StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 			StartUPInfo.cb = sizeof(STARTUPINFO);
 
 			CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
@@ -1090,7 +1090,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 			ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 			ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 			StartUPInfo.wShowWindow = SW_SHOW;
-			StartUPInfo.lpDesktop = "Winsta0\\Default";
+			StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 			StartUPInfo.cb = sizeof(STARTUPINFO);
 
 			CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
@@ -1147,7 +1147,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 				sprintf_s(dir, "\"%s\" -stopservicehelper", exe_file_name);
 
 				StartUPInfo.wShowWindow = SW_SHOW;
-				StartUPInfo.lpDesktop = "Winsta0\\Default";
+				StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 				StartUPInfo.cb = sizeof(STARTUPINFO);
 
 				CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);
@@ -1207,7 +1207,7 @@ LRESULT CALLBACK vncMenu::WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 				ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 				ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 				StartUPInfo.wShowWindow = SW_SHOW;
-				StartUPInfo.lpDesktop = "Winsta0\\Default";
+				StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 				StartUPInfo.cb = sizeof(STARTUPINFO);
 
 				CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);

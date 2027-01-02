@@ -52,7 +52,7 @@ void CentreWindow(HWND hwnd);
 
 // Convert "host:display" into host and port
 // Returns true if valid.
-bool ParseDisplay(LPTSTR display, LPTSTR phost, int hostlen, int *port);
+bool ParseDisplay(LPCTSTR display, LPTSTR phost, int hostlen, int *port);
 
 // Reload language DLL and all strings
 void ReloadLanguage(const wchar_t* langCode);

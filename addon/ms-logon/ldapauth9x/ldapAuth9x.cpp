@@ -198,7 +198,7 @@ HRESULT FindUserByName(IDirectorySearch *pSearchBase, //Container to search
         return hr;
         // Set attributes to return
         CONST DWORD dwAttrNameSize = 1;
-    LPOLESTR pszAttribute[dwAttrNameSize] = {L"ADsPath"};
+    LPOLESTR pszAttribute[dwAttrNameSize] = {(LPOLESTR)L"ADsPath"};
 
     // Execute the search
         wprintf(pszSearchFilter);
@@ -282,7 +282,7 @@ HRESULT FindGroup(IDirectorySearch *pSearchBase, //Container to search
         return hr;
         // Set attributes to return
         CONST DWORD dwAttrNameSize = 1;
-    LPOLESTR pszAttribute[dwAttrNameSize] = {L"ADsPath"};
+    LPOLESTR pszAttribute[dwAttrNameSize] = {(LPOLESTR)L"ADsPath"};
 
     // Execute the search
     hr = pSearchBase->ExecuteSearch(pszSearchFilter,
@@ -547,7 +547,7 @@ HRESULT GetObjectGuid(IDirectoryObject * pDO,BSTR &bsGuid)
  
     GUID *pObjectGUID   = NULL;
     PADS_ATTR_INFO      pAttributeEntries;
-    LPWSTR              pAttributeName = L"objectGUID";  // Get the GUID for the object.
+    LPWSTR              pAttributeName = (LPWSTR)L"objectGUID";  // Get the GUID for the object.
     DWORD               dwAttributesReturned = 0;
     HRESULT             hr;
 

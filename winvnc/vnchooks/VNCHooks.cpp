@@ -1047,7 +1047,7 @@ HKEY GetModuleKey(HKEY basekey, const char* proc_name, bool writable, bool creat
 	return modKey;
 }
 
-int GetProfileInt(LPTSTR key, int def)
+int GetProfileInt(LPCTSTR key, int def)
 {
 	DWORD type;
 	DWORD value;
@@ -1077,7 +1077,7 @@ int GetProfileInt(LPTSTR key, int def)
 	}
 }
 
-void WriteProfileInt(LPTSTR key, int value)
+void WriteProfileInt(LPCTSTR key, int value)
 {
 	RegSetValueEx(
 		hModuleKey,

@@ -456,7 +456,7 @@ VNCOptions::~VNCOptions()
 {
 }
 
-static void ArgError(LPTSTR msg) {
+static void ArgError(LPCTSTR msg) {
 	yesUVNCMessageBox(m_hInstResDLL, NULL, msg, sz_D1, MB_ICONSTOP);
 }
 
@@ -1375,7 +1375,7 @@ void VNCOptions::LoadOptions(const wchar_t* fname)
 
 void VNCOptions::ShowUsage(LPTSTR info) {
 	TCHAR msg[2048];
-	TCHAR* tmpinf = _T("");
+	LPCTSTR tmpinf = _T("");
 	if (info != NULL)
 		tmpinf = info;
 	_stprintf_s(msg,

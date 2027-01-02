@@ -123,35 +123,35 @@ bool PropertiesDialog::InitDialog(HWND hwnd)
 	hTabControl = GetDlgItem(hwnd, IDC_PROPERTIESTAB);
 	TCITEM item;
 	item.mask = TCIF_TEXT;
-	item.pszText = "Security";
+	item.pszText = (LPSTR)"Security";
 	TabCtrl_InsertItem(hTabControl, 0, &item);
-	item.pszText = "Connection";
+	item.pszText = (LPSTR)"Connection";
 	TabCtrl_InsertItem(hTabControl, 1, &item);
-	item.pszText = "Input/FT";
+	item.pszText = (LPSTR)"Input/FT";
 	TabCtrl_InsertItem(hTabControl, 2, &item);
-	item.pszText = "Misc";
+	item.pszText = (LPSTR)"Misc";
 	TabCtrl_InsertItem(hTabControl, 3, &item);
-	item.pszText = "Notifications";
+	item.pszText = (LPSTR)"Notifications";
 	TabCtrl_InsertItem(hTabControl, 4, &item);
-	item.pszText = "Network";
+	item.pszText = (LPSTR)"Network";
 	TabCtrl_InsertItem(hTabControl, 5, &item);
-	item.pszText = "Rules";
+	item.pszText = (LPSTR)"Rules";
 	TabCtrl_InsertItem(hTabControl, 6, &item);
-	item.pszText = "Capture";
+	item.pszText = (LPSTR)"Capture";
 	TabCtrl_InsertItem(hTabControl, 7, &item);	
-	item.pszText = "Log";
+	item.pszText = (LPSTR)"Log";
 	TabCtrl_InsertItem(hTabControl, 8, &item);
 
 
 	if (showAdminPanel)
 	{
 		vnclog.Print(LL_INTWARN, VNCLOG("showAdminPanel\n"));
-		item.pszText = "Administration";
+		item.pszText = (LPSTR)"Administration";
 		TabCtrl_InsertItem(hTabControl, 9, &item);
 	}
 	else if (standalone) 
 	{
-		item.pszText = "Service";
+		item.pszText = (LPSTR)"Service";
 		TabCtrl_InsertItem(hTabControl, 9, &item);
 	}
 
@@ -1533,7 +1533,7 @@ bool PropertiesDialog::onCommand( int command, HWND hwnd, int subcommand)
 			ZeroMemory(&StartUPInfo, sizeof(STARTUPINFO));
 			ZeroMemory(&ProcessInfo, sizeof(PROCESS_INFORMATION));
 			StartUPInfo.wShowWindow = SW_SHOW;
-			StartUPInfo.lpDesktop = "Winsta0\\Default";
+			StartUPInfo.lpDesktop = (LPSTR)"Winsta0\\Default";
 			StartUPInfo.cb = sizeof(STARTUPINFO);
 
 			CreateProcessAsUser(hPToken, NULL, dir, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &StartUPInfo, &ProcessInfo);

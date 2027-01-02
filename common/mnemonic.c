@@ -392,10 +392,10 @@ mn_decode_word_index (mn_index index, void *vdest, int destsize, int *offset)
  */
 
 int
-mn_encode (void *src, int srcsize, char *dest, int destsize, char *format)
+mn_encode (void *src, int srcsize, char *dest, int destsize, const char *format)
 {
   int n;
-  char *fmt;
+  const char *fmt;
   char *destend = dest + destsize;
   const char *word;
   char capitalword[16];

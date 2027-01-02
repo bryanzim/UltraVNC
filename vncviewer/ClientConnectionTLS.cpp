@@ -182,12 +182,12 @@ struct TLSSession
 				newCred.pTlsParameters = &params;
 				if (cred.grbitEnabledProtocols)
 					params.grbitDisabledProtocols = ~cred.grbitEnabledProtocols;
-				hr = AcquireCredentialsHandleW(NULL, UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND), NULL,
+				hr = AcquireCredentialsHandleW(NULL, (LPWSTR)UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND), NULL,
 					&newCred, NULL, NULL, &hCredentials, NULL);
 			}
 			else hr = -1;
 			if (FAILED(hr))
-				hr = AcquireCredentialsHandleW(NULL, UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND), NULL,
+				hr = AcquireCredentialsHandleW(NULL, (LPWSTR)UNISP_NAME, (isServer ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND), NULL,
 					&cred, NULL, NULL, &hCredentials, NULL);
 			if (FAILED(hr))
 				return SetLastError("AcquireCredentialsHandleW failed", hr);
@@ -478,7 +478,7 @@ private:
 		return dst;
 	}
 
-	char *GetAlgName(ALG_ID algId)
+	const char *GetAlgName(ALG_ID algId)
 	{
 		switch (algId)
 		{
@@ -648,7 +648,7 @@ static bool GetCertificateThumbprint(PCCERT_CONTEXT pCert, char *hex, int hexsiz
 void ClientConnection::AuthVeNCrypt()
 {
 	int version, temp, size, subType;
-	auto SetLastError = [](char *error)
+	auto SetLastError = [](const char *error)
 	{
 		vnclog.Print(0, _T("AuthVeNCrypt: %s\n"), error);
 		wchar_t werror[256];
