@@ -52,7 +52,7 @@ public:
     //    append   - if logging to a file, whether or not to append to any
     //               existing log.
     explicit VNCLog();
-    void VNCLog::Print(int level, const char* format, ...);
+    void Print(int level, const char* format, ...);
 
     // Change the log level
     void SetLevel(int level);

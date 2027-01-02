@@ -1080,7 +1080,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
             { 13, ID_BUTTON_TEXTCHAT, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 13 },
             { 14, ID_BUTTON_TYPECLIP, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0L, 14 },
         };
-        static wchar_t* szTips[15U] = {
+        static const wchar_t* szTips[15U] = {
             sz_L2.data(),  sz_L3.data(),  sz_L4.data(),  sz_L5.data(),  sz_L6.data(),
             sz_L7.data(),  sz_L8.data(),  sz_L9.data(),  sz_L10.data(), sz_L11.data(),
             sz_L12.data(), sz_L13.data(), sz_L14.data(), sz_L15.data(), L"Type clipboard as keystrokes (Ctrl+Alt+Shift+V)",
@@ -1211,7 +1211,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.lpszText = const_cast<LPTSTR>(szTips[id++]);
                 ti.rect.left = static_cast<LONG>(col * buttonWidth);
                 ti.rect.top = static_cast<LONG>(row * buttonHeight);
                 ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);
@@ -1310,7 +1310,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
                 ti.hwnd = m_hwndTB;
                 ti.hinst = m_hInstResDLL;
                 ti.uId = static_cast<UINT>(id);
-                ti.lpszText = reinterpret_cast<LPTSTR>(szTips[id++]);
+                ti.lpszText = const_cast<LPTSTR>(szTips[id++]);
                 ti.rect.left = static_cast<LONG>(col * buttonWidth);
                 ti.rect.top = static_cast<LONG>(row * buttonHeight);
                 ti.rect.right = static_cast<LONG>(ti.rect.left + buttonWidth);

@@ -77,8 +77,8 @@ const char HTTP_MSG_NOSUCHFILE[] = "HTTP/1.0 404 Not Found\r\n\r\n"
 // Filename to resource ID mappings for the WebViewer files:
 typedef struct _FileToResourceMap
 {
-    char* filename;
-    char* type;
+    const char* filename;
+    const char* type;
     int resourceID;
 } FileMap;
 

@@ -64,7 +64,7 @@ private:
     static SERVICE_STATUS serviceStatus;
     static SERVICE_STATUS_HANDLE serviceStatusHandle;
     static std::array<char, MAX_PATH> service_path;
-    static char* app_name;
+    static const char* app_name;
     static std::array<char, 256U> cmdtext;
     static std::array<char, MAX_PATH> app_path;
     static void monitorSessions();

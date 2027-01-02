@@ -32,7 +32,7 @@
 //	Runas is standard OS, so no security risk
 
 HWND G_MENU_HWND = nullptr;
-char* MENU_CLASS_NAME = "WinVNC Tray Icon";
+const char* MENU_CLASS_NAME = "WinVNC Tray Icon";
 bool ClientTimerReconnect{ false };
 bool allowMultipleInstances{ false };
 extern HINSTANCE hInstResDLL;

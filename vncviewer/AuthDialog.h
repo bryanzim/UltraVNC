@@ -32,8 +32,8 @@ class AuthDialog
 public:
     explicit AuthDialog();
     virtual ~AuthDialog();
-    int DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, char hex[24U] = "",
-                 char catchphrase[1024U] = "");
+    int DoDialog(DialogType dialogType, TCHAR IN_host[MAX_HOST_NAME_LEN], int IN_port, const char* hex = "",
+                 const char* catchphrase = "");
     void SetStatusWindow(HWND hwndStatus, const wchar_t* className);
     std::array<char, 256U> m_passwd;
     std::array<char, 256U> m_domain;

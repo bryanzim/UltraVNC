@@ -34,7 +34,7 @@ class UPnP
 public:
     explicit UPnP();
     ~UPnP();
-    void Set_UPnP(char*, char*, char*, const short);
+    void Set_UPnP(const char*, const char*, const char*, const short);
     HRESULT OpenPorts(bool log);
     HRESULT ClosePorts(bool log);
     _bstr_t GetExternalIP();

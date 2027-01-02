@@ -40,7 +40,7 @@
 static std::array<char, MAX_PATH> service_path;
 static std::array<char, MAX_PATH> service_file;
 std::array<char, 256U> service_name{"uvnc_service"};
-char* app_name = "UltraVNC";
+const char* app_name = "UltraVNC";
 #define VNCDEPENDENCIES "Tcpip\0\0"
 
 

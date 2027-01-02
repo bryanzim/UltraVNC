@@ -947,7 +947,7 @@ void CentreWindow(const HWND hwnd)
 // Takes initial string, addresses of results and size of host buffer in wchars.
 // If the display info passed in is longer than the size of the host buffer, it
 // is assumed to be invalid, so false is returned.
-bool ParseDisplay(const LPTSTR display, const LPTSTR phost, const int hostlen, int* pport)
+bool ParseDisplay(LPCTSTR display, const LPTSTR phost, const int hostlen, int* pport)
 {
     if (hostlen < static_cast<int>(::_tcslen(display)))
     {
@@ -955,12 +955,12 @@ bool ParseDisplay(const LPTSTR display, const LPTSTR phost, const int hostlen, i
     }
 
     int tmp_port;
-    TCHAR* colonpos = nullptr;
+    LPCTSTR colonpos = nullptr;
 
     // Check for IPv6 bracket notation: [IPv6]:port
     if (display[0U] == L'[')
     {
-        TCHAR* bracketend = ::_tcschr(display, L']');
+        LPCTSTR bracketend = ::_tcschr(display, L']');
         if (bracketend == nullptr)
         {
             return false;

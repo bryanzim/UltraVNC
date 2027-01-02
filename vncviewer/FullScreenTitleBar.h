@@ -134,6 +134,6 @@ private:
     HFONT Font;
     int MonitorTop;
 
-    void CreateToolTipForRect(HWND hwndParent, HWND hwndTip, LPTSTR text);
+    void CreateToolTipForRect(HWND hwndParent, HWND hwndTip, LPCTSTR text);
     VNCOptions* m_opts;
 };

@@ -495,7 +495,7 @@ bool LayeredWindows::SetBlankMonitor(const bool enabled, const bool blankMonitor
     return black_window_active;
 }
 
-void LayeredWindows::SetBorderWindow(const bool enabled, const RECT rectIn, char* const infoMsgIn, const bool set_OSDIn)
+void LayeredWindows::SetBorderWindow(const bool enabled, const RECT rectIn, const char* const infoMsgIn, const bool set_OSDIn)
 {
     ::strcpy_s(this->infoMsg, infoMsgIn);
     this->rect = rectIn;

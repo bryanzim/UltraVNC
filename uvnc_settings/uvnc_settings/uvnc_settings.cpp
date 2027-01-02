@@ -488,19 +488,19 @@ BOOL CALLBACK DlgProc(const HWND hwndDlg, const UINT uMsg, const WPARAM wParam, 
 
         TCITEM item;
         item.mask = TCIF_TEXT;
-        item.pszText = "Network";
+        item.pszText = const_cast<LPSTR>("Network");
         TabCtrl_InsertItem(m_hTab, 0, &item);
-        item.pszText = "Security";
+        item.pszText = const_cast<LPSTR>("Security");
         TabCtrl_InsertItem(m_hTab, 1, &item);
-        item.pszText = "Input/FileTransfer";
+        item.pszText = const_cast<LPSTR>("Input/FileTransfer");
         TabCtrl_InsertItem(m_hTab, 2, &item);
-        item.pszText = "Connections";
+        item.pszText = const_cast<LPSTR>("Connections");
         TabCtrl_InsertItem(m_hTab, 3, &item);
-        item.pszText = "Screen Capture";
+        item.pszText = const_cast<LPSTR>("Screen Capture");
         TabCtrl_InsertItem(m_hTab, 4, &item);
-        item.pszText = "Misc/logging";
+        item.pszText = const_cast<LPSTR>("Misc/logging");
         TabCtrl_InsertItem(m_hTab, 5, &item);
-        item.pszText = "Service";
+        item.pszText = const_cast<LPSTR>("Service");
         TabCtrl_InsertItem(m_hTab, 6, &item);
 
         hTab0dialog = ::CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_INCOMING), hwndDlg, reinterpret_cast<DLGPROC>(DlgProcOptions1), 0);

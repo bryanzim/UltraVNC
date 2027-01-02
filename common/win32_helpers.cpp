@@ -472,8 +472,9 @@ namespace helper
         }
     }
 
-    bool yesnoUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, char* const szHeader, char* const body, char* const okStr,
-                             char* const cancelStr, char* const checkbox, BOOL& bCheckboxChecked)
+    bool yesnoUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, const char* const szHeader, const char* const body,
+                             const char* const okStr, const char* const cancelStr, const char* const checkbox,
+                             BOOL& bCheckboxChecked)
     {
         std::array<wchar_t, 128U> w_header;
         std::array<wchar_t, 1024U> w_body;
@@ -527,7 +528,8 @@ namespace helper
         return false;
     }
 
-    bool yesUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, char* const body, char* const szHeader, const int icon)
+    bool yesUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, const char* const body, const char* const szHeader,
+                           const int icon)
     {
         std::array<wchar_t, 128U> w_header;
         std::array<wchar_t, 2048U> w_body;
@@ -580,7 +582,8 @@ namespace helper
         return false;
     }
 
-    bool yesUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, wchar_t* const body, wchar_t* const szHeader, const int icon)
+    bool yesUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, const wchar_t* const body, const wchar_t* const szHeader,
+                           const int icon)
     {
         HRESULT hr;
         TASKDIALOGCONFIG tdc{ sizeof(TASKDIALOGCONFIG) };
@@ -628,8 +631,9 @@ namespace helper
         return false;
     }
 
-    bool yesnoUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, wchar_t* const szHeader, wchar_t* const body,
-                             wchar_t* const okStr, wchar_t* const cancelStr, wchar_t* const checkbox, BOOL& bCheckboxChecked)
+    bool yesnoUVNCMessageBox(const HINSTANCE hInst, const HWND m_hWnd, const wchar_t* const szHeader, const wchar_t* const body,
+                             const wchar_t* const okStr, const wchar_t* const cancelStr, const wchar_t* const checkbox,
+                             BOOL& bCheckboxChecked)
     {
         HRESULT hr;
         TASKDIALOGCONFIG tdc{ sizeof(TASKDIALOGCONFIG) };

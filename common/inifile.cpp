@@ -38,7 +38,7 @@ void IniFile::setIniFile(char* const iniFile) { ::strcpy_s(strIniFile.data(), st
 
 IniFile::~IniFile() {}
 
-bool IniFile::WriteString(const char* const key1, const char* const key2, char* const value)
+bool IniFile::WriteString(const char* const key1, const char* const key2, const char* const value)
 {
     //vnclog.Print(LL_INTERR, VNCLOG("%s \n"),strIniFile);
     return (FALSE != ::WritePrivateProfileString(key1, key2, value, strIniFile.data()));

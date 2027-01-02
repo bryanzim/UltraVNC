@@ -115,7 +115,7 @@ public:
     //adzm 2010-05-12 - dsmplugin config
     bool SetPluginParams(HWND hWnd, char* szParams, char* szConfig = nullptr, char** szNewConfig = nullptr);
     char* GetPluginParams(void);
-    char* DescribePlugin(void);
+    const char* DescribePlugin(void);
     int ListPlugins(HWND hComboBox);
     bool LoadPlugin(char* szPlugin, bool fAllowMulti);
     bool UnloadPlugin(void); // Could be private
@@ -190,7 +190,7 @@ private:
 class ConfigHelper
 {
 public:
-    void SetConfigHelper(DWORD dwFlags, char* szPassphrase);
+    void SetConfigHelper(DWORD dwFlags, const char* szPassphrase);
     explicit ConfigHelper(const char* szConfig);
     ~ConfigHelper();
 

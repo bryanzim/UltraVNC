@@ -335,7 +335,7 @@ public:
     bool getAllowUserSettingsWithPassword();
     void setAllowUserSettingsWithPassword(bool value);
     bool checkAdminPassword();
-    void setAdminPasswordHash(char* password);
+    void setAdminPasswordHash(const char* password);
     bool isAdminPasswordSet();
     void setShowAllLogs(bool value) { showAllLogs = value; }
     bool getShowAllLogs() { return showAllLogs; }

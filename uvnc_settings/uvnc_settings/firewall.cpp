@@ -123,7 +123,7 @@ bool ControlUPnPPorts(const bool open)
                                           reinterpret_cast<void**>(&iport));
                     if (SUCCEEDED(hr))
                     {
-                        iport->put_Name(L"UPnP TCP 2869");
+                        iport->put_Name(const_cast<BSTR>(L"UPnP TCP 2869"));
                         iport->put_Port(2869L);
                         iport->put_Protocol(NET_FW_IP_PROTOCOL_TCP);
                         iport->put_Scope(NET_FW_SCOPE_LOCAL_SUBNET);
@@ -147,7 +147,7 @@ bool ControlUPnPPorts(const bool open)
                                           reinterpret_cast<void**>(&iport));
                     if (SUCCEEDED(hr))
                     {
-                        iport->put_Name(L"UPnP UDP 1900");
+                        iport->put_Name(const_cast<BSTR>(L"UPnP UDP 1900"));
                         iport->put_Port(1900L);
                         iport->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
                         iport->put_Scope(NET_FW_SCOPE_LOCAL_SUBNET);
