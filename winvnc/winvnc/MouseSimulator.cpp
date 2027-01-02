@@ -156,7 +156,7 @@ HWND SimulateCursor::create_window(SimulateCursor* simulateCursor)
         nullptr);
 
 #if !defined( _WIN64 )
-    SetWindowLong(hWnd, GWL_USERDATA, (long)sc);
+    SetWindowLong(hWnd, GWL_USERDATA, (long)(INT_PTR)sc);
 #else
     SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)sc);
 #endif
