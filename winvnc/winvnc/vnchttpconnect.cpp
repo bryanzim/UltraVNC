@@ -628,7 +628,7 @@ public:
     void Inithttp(vncServer* const svr) { m_server = svr; }
 
     // Code to be executed by the thread
-    virtual void* run_undetached(void* arg);
+    virtual void* run_undetached(void* const arg);
     // Routines to handle HTTP requests
     virtual void DoHTTP(VSocket* socket);
     virtual char* ReadLine(VSocket* socket, char delimiter, DWORD startTick);
@@ -855,7 +855,7 @@ BOOL vncHTTPConnectThread::Init(VSocket* socket, vncServer* server)
 }
 
 // Code to be executed by the thread
-void* vncHTTPConnectThread::run_undetached(void* const arg)
+void* vncHTTPConnectThread::run_undetached([[maybe_unused]] void* const arg)
 {
 
     // Go into a loop, listening for connections on the given socket
@@ -868,12 +868,12 @@ void* vncHTTPConnectThread::run_undetached(void* const arg)
             break;
         if (m_shutdown)
         {
-            delete new_socket;
+            delete new_socketInner;
             break;
         }
         vnclog.Print(LL_CLIENTS, VNCLOG("HTTP client connected\n"));
         // Successful accept - perform the transaction
-        new_socket->SetTimeout(15000); //ms
+        new_socketInner->SetTimeout(15000); //ms
 
         SchannelTLS* tls = nullptr;
         bool certOk = true;
@@ -906,10 +906,10 @@ void* vncHTTPConnectThread::run_undetached(void* const arg)
         delete tls;
 
         // And close the client
-        new_socket->Shutdown();
-        new_socket->Close();
-        delete new_socket;
-        new_socket = nullptr;
+        new_socketInner->Shutdown();
+        new_socketInner->Close();
+        delete new_socketInner;
+        new_socketInner = nullptr;
     }
     if (new_socket)
         delete new_socket;
@@ -978,7 +978,7 @@ static unsigned __stdcall WSRFBToClient(void* const arg)
     return 0;
 }
 
-static void BridgeWebSocketToRFB(VSocket* const clientSocket, vncServer* const server)
+static void BridgeWebSocketToRFB(VSocket* const clientSocket, [[maybe_unused]] vncServer* const server)
 {
     // Connect a second socket to the local RFB listener so that the
     // browser's WebSocket stream is forwarded to the VNC server. The bridge

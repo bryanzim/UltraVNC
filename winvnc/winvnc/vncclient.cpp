@@ -219,14 +219,14 @@ static bool ValidateFileTransferPath(const char* const szPath, const char* szUtf
     outCanonical.clear();
 
     std::array<WCHAR, MAX_PATH * 4> szPathW;
-    int nPath = ::MultiByteToWideChar(cp, 0, szPath, -1, szPathW.data(), szPathW.size());
+    int nPath = ::MultiByteToWideChar(cp, 0, szPath, -1, szPathW.data(), static_cast<int>(szPathW.size()));
     if (nPath <= 0)
     {
         return false;
     }
 
     std::array<WCHAR, MAX_PATH * 4> szCanonW;
-    DWORD dwLen = ::GetFullPathNameW(szPathW.data(), szCanonW.size(), szCanonW.data(), nullptr);
+    DWORD dwLen = ::GetFullPathNameW(szPathW.data(), static_cast<DWORD>(szCanonW.size()), szCanonW.data(), nullptr);
     if ((dwLen == 0) || (dwLen >= szCanonW.size()))
     {
         return false;
@@ -268,14 +268,14 @@ static bool ValidateFileTransferPath(const char* const szPath, const char* szUtf
     if (szUtf8Root && (szUtf8Root[0U] != '\0'))
     {
         std::array<WCHAR, MAX_PATH * 4> szRootW;
-        int nRoot = ::MultiByteToWideChar(CP_ACP, 0, szUtf8Root, -1, szRootW.data(), szRootW.size());
+        int nRoot = ::MultiByteToWideChar(CP_ACP, 0, szUtf8Root, -1, szRootW.data(), static_cast<int>(szRootW.size()));
         if (nRoot <= 0)
         {
             return false;
         }
 
         std::array<WCHAR, MAX_PATH * 4> szRootCanonW;
-        DWORD dwRootLen = ::GetFullPathNameW(szRootW.data(), szRootCanonW.size(), szRootCanonW.data(), nullptr);
+        DWORD dwRootLen = ::GetFullPathNameW(szRootW.data(), static_cast<DWORD>(szRootCanonW.size()), szRootCanonW.data(), nullptr);
         if ((dwRootLen == 0) || (dwRootLen >= szRootCanonW.size()))
         {
             return false;
@@ -354,7 +354,7 @@ bool DeleteFileOrDirectory(WCHAR* srcpath)
 static void MakeLongPath(const char* const utf8, WCHAR* const outW, const int outLen)
 {
     std::array<WCHAR, MAX_PATH * 4> tmp;
-    ::MultiByteToWideChar(CP_UTF8, 0, utf8, -1, tmp.data(), tmp.size());
+    ::MultiByteToWideChar(CP_UTF8, 0, utf8, -1, tmp.data(), static_cast<int>(tmp.size()));
     if (tmp[0U] && (tmp[1U] == L':'))
     {
         ::_snwprintf_s(outW, outLen, _TRUNCATE, L"\\\\?\\%s", tmp.data());
@@ -456,8 +456,8 @@ bool replaceFile(const char* src, const char* dst)
     // src and dst are UTF-8 paths - use \\?\ prefix for long path support
     std::array<WCHAR, MAX_PATH * 4> srcW;
     std::array<WCHAR, MAX_PATH * 4> dstW;
-    MakeLongPath(src, srcW.data(), srcW.size());
-    MakeLongPath(dst, dstW.data(), dstW.size());
+    MakeLongPath(src, srcW.data(), static_cast<int>(srcW.size()));
+    MakeLongPath(dst, dstW.data(), static_cast<int>(dstW.size()));
 
     DWORD dwFileAttribs;
     bool status;
@@ -516,7 +516,7 @@ bool isDirectory(const char* const name)
     struct _stat statbuf;
     // Convert UTF-8 to Unicode for Chinese character support
     std::array<WCHAR, MAX_PATH> nameW;
-    ::MultiByteToWideChar(CP_UTF8, 0, name, -1, nameW.data(), nameW.size());
+    ::MultiByteToWideChar(CP_UTF8, 0, name, -1, nameW.data(), static_cast<int>(nameW.size()));
     ::_wstat(nameW.data(), &statbuf);
     return (statbuf.st_mode & _S_IFDIR) == _S_IFDIR;
 }
@@ -627,13 +627,13 @@ void vncClient::FTDownloadFailureHook() {}
 void vncClient::FTDownloadCompleteHook() {}
 
 // Called when a new folder is created.
-void vncClient::FTNewFolderHook(const std::string name) {}
+void vncClient::FTNewFolderHook([[maybe_unused]] const std::string name) {}
 
 // called when a folder is created
-void vncClient::FTDeleteHook(const std::string name, const bool isDir) {}
+void vncClient::FTDeleteHook([[maybe_unused]] const std::string name, [[maybe_unused]] const bool isDir) {}
 
 // called when a file or folder is renamed.
-void vncClient::FTRenameHook(const std::string oldName, const std::string newname) {}
+void vncClient::FTRenameHook([[maybe_unused]] const std::string oldName, [[maybe_unused]] const std::string newname) {}
 
 BOOL vncClientUpdateThread::Init(vncClient* client)
 {
@@ -723,7 +723,7 @@ void vncClientUpdateThread::EnableUpdates(BOOL enable)
 
 extern bool g_DesktopThread_running;
 
-void* vncClientUpdateThread::run_undetached(void* const arg)
+void* vncClientUpdateThread::run_undetached([[maybe_unused]] void* const arg)
 {
     rfb::SimpleUpdateTracker update;
     rfb::Region2D clipregion;
@@ -825,7 +825,7 @@ void* vncClientUpdateThread::run_undetached(void* const arg)
                     rsfb.desktop_h = Swap16IfLE(ScreenSize.br.y);
                     rsfb.buffer_w = Swap16IfLE(ViewerSize.br.x);
                     rsfb.buffer_h = Swap16IfLE(ViewerSize.br.y);
-                    omni_mutex_lock l(m_client->GetUpdateLock(), 82);
+                    omni_mutex_lock lInner(m_client->GetUpdateLock(), 82);
                     m_client->m_socket->SendExact((char*)&rsfb, sz_rfbPalmVNCReSizeFrameBufferMsg, rfbPalmVNCReSizeFrameBuffer);
                 }
                 else // eSVNC-UltraVNC Scaling
@@ -835,7 +835,7 @@ void* vncClientUpdateThread::run_undetached(void* const arg)
                     rsmsg.type = rfbResizeFrameBuffer;
                     rsmsg.framebufferWidth = Swap16IfLE(ViewerSize.br.x);
                     rsmsg.framebufferHeigth = Swap16IfLE(ViewerSize.br.y);
-                    omni_mutex_lock l(m_client->GetUpdateLock(), 82);
+                    omni_mutex_lock lInner(m_client->GetUpdateLock(), 82);
                     m_client->m_socket->SendExact((char*)&rsmsg, sz_rfbResizeFrameBufferMsg, rfbResizeFrameBuffer);
                     m_client->m_ScaledScreen = m_client->m_encodemgr.m_buffer->GetViewerSize();
                     m_client->m_nScale = m_client->m_encodemgr.m_buffer->GetScale();
@@ -887,7 +887,7 @@ void* vncClientUpdateThread::run_undetached(void* const arg)
             if (!m_client->m_fFileSessionOpen)
             {
                 bool bShouldFlush{ false };
-                omni_mutex_lock l(m_client->GetUpdateLock(), 82);
+                omni_mutex_lock lInner(m_client->GetUpdateLock(), 82);
                 // adzm - 2010-07 - Extended clipboard
                 // send any clipboard data that should be sent automatically
                 if (m_client->m_clipboard.m_bNeedToProvide)
@@ -2032,7 +2032,7 @@ BOOL vncClientThread::AuthenticateClient(std::vector<CARD8>& current_auth, const
     }
 }
 
-BOOL vncClientThread::AuthenticateLegacyClient(const bool isconnected)
+BOOL vncClientThread::AuthenticateLegacyClient([[maybe_unused]] const bool isconnected)
 {
     vncPasswd::ToText plain(settings->getPasswd(), settings->getSecure());
 
@@ -2418,7 +2418,7 @@ BOOL vncClientThread::AuthSecureVNCPlugin_old(std::string& auth_message)
 // marscha@2006: Try to better hide the windows password.
 // I know that this is no breakthrough in modern cryptography.
 // It's just a patch/kludge/workaround.
-BOOL vncClientThread::AuthMsLogon(std::string& auth_message)
+BOOL vncClientThread::AuthMsLogon([[maybe_unused]] std::string& auth_message)
 {
     DH dh;
     std::array<char, 8U> gen;
@@ -2496,7 +2496,7 @@ BOOL vncClientThread::AuthMsLogon(std::string& auth_message)
 // MS-Logon III: X25519 key exchange, but credentials are still DES-CBC
 // (vncDecryptBytes) under the first 8 bytes of the derived key.
 // Prefer MS-Logon IV (XChaCha20-Poly1305 AEAD) when the viewer supports it.
-BOOL vncClientThread::AuthMsLogonIII(std::string& auth_message)
+BOOL vncClientThread::AuthMsLogonIII([[maybe_unused]] std::string& auth_message)
 {
     // X25519 key exchange
     std::array<unsigned char, crypto_scalarmult_BYTES> server_pk;
@@ -2601,7 +2601,7 @@ BOOL vncClientThread::AuthMsLogonIII(std::string& auth_message)
 // Wire format: server_pk(32) -> client_pk(32) -> user_ct(256+16) -> passwd_ct(64+16).
 // Key and per-message nonces are derived from the shared secret (same derivation
 // as the viewer), so nothing extra travels on the wire beyond ciphertexts + tags.
-BOOL vncClientThread::AuthMsLogonIV(std::string& auth_message)
+BOOL vncClientThread::AuthMsLogonIV([[maybe_unused]] std::string& auth_message)
 {
     // X25519 key exchange
     std::array<unsigned char, crypto_scalarmult_BYTES> server_pk;
@@ -2787,7 +2787,7 @@ BOOL vncClientThread::AuthMsLogonReject(std::string& auth_message)
     return FALSE;
 }
 
-BOOL vncClientThread::AuthVnc(std::string& auth_message)
+BOOL vncClientThread::AuthVnc([[maybe_unused]] std::string& auth_message)
 {
     vncPasswd::ToText plain(settings->getPasswd(), settings->getSecure());
 
@@ -2907,7 +2907,7 @@ BOOL vncClientThread::AuthSCPrompt(std::string& auth_message)
     }
 }
 
-BOOL vncClientThread::AuthSessionSelect(std::string& auth_message)
+BOOL vncClientThread::AuthSessionSelect([[maybe_unused]] std::string& auth_message)
 {
     return TRUE;
     /* Session select */
@@ -3151,8 +3151,8 @@ void GetIPString(char* buffer, const int buflen)
                     std::memset(szText.data(), 0, 256);
                     ::strncpy_s(szText.data(), szText.size(), ipstringbuffer.data(), ipbufferlength - 4);
                     ::strcat_s(szText.data(), szText.size(), "-");
-                    int len = std::strlen(buffer);
-                    int len2 = std::strlen(szText.data());
+                    int len = static_cast<int>(std::strlen(buffer));
+                    int len2 = static_cast<int>(std::strlen(szText.data()));
                     if (len + len2 < buflen)
                     {
                         ::strcat_s(buffer, buflen, szText.data());
@@ -3348,7 +3348,7 @@ bool vncClientThread::TryReconnect()
     return false;
 }
 
-void vncClientThread::run(void* const arg)
+void vncClientThread::run([[maybe_unused]] void* const arg)
 {
 #ifdef _Gii
 #ifdef _USE_DLL
@@ -4514,7 +4514,7 @@ void vncClientThread::run(void* const arg)
                 }
                 rfbGIIClientDeviceCreationMsg rfbGIIClientDeviceCreation{};
                 //prepare already known data
-                omni_mutex_lock ll(m_client->GetUpdateLock(), 777);
+                omni_mutex_lock llInner(m_client->GetUpdateLock(), 777);
                 vnclog.Print(LL_INTINFO, VNCLOG("GII: Get Subtype _rfbGIIDeviceCreation \n"));
                 rfbGIIClientDeviceCreation.header.messageType = rfbGIIMessage;
                 rfbGIIClientDeviceCreation.header.subType = subType;
@@ -4758,8 +4758,8 @@ void vncClientThread::run(void* const arg)
                     msg.pe.y = (Swap16IfLE(msg.pe.y));
                     //Error, msd.pe.x is defined as unsigned while with a negative secondary screen it's negative
                     //offset need to be used later in this function
-                    msg.pe.x = (msg.pe.x) * m_client->m_nScale;
-                    msg.pe.y = (msg.pe.y) * m_client->m_nScale;
+                    msg.pe.x = static_cast<CARD16>((msg.pe.x) * m_client->m_nScale);
+                    msg.pe.y = static_cast<CARD16>((msg.pe.y) * m_client->m_nScale);
 
                     // Work out the flags for this event
                     DWORD flags = MOUSEEVENTF_ABSOLUTE;
@@ -4859,7 +4859,7 @@ void vncClientThread::run(void* const arg)
                         if (msg.pe.buttonMask & rfbWheelDownMask)
                         {
                             flags |= MOUSEEVENTF_WHEEL;
-                            wheel_movement = -WHEEL_DELTA;
+                            wheel_movement = static_cast<DWORD>(-WHEEL_DELTA);
                         }
                         // UltraVNC horizontal wheel
                         if (msg.pe.buttonMask & rfbWheelRightMask)
@@ -4870,7 +4870,7 @@ void vncClientThread::run(void* const arg)
                         if (msg.pe.buttonMask & rfbWheelLeftMask)
                         {
                             flags |= MOUSEEVENTF_HWHEEL;
-                            wheel_movement = -WHEEL_DELTA;
+                            wheel_movement = static_cast<DWORD>(-WHEEL_DELTA);
                         }
                     }
 
@@ -5248,7 +5248,7 @@ void vncClientThread::run(void* const arg)
                         validLayout = false;
                         break;
                     }
-                    int id = Swap32IfLE(eds.id);
+                    [[maybe_unused]] int id = Swap32IfLE(eds.id);
                     int x = Swap16IfLE(eds.x);
                     int y = Swap16IfLE(eds.y);
                     int w = Swap16IfLE(eds.width);
@@ -5427,7 +5427,7 @@ void vncClientThread::run(void* const arg)
 #if DEBUG_FT
                     {
                         std::array<WCHAR, MAX_PATH * 4> _dbg;
-                        ::MultiByteToWideChar(CP_UTF8, 0, m_client->m_szFullDestName.data(), -1, _dbg.data(), _dbg.size());
+                        ::MultiByteToWideChar(CP_UTF8, 0, m_client->m_szFullDestName.data(), -1, _dbg.data(), static_cast<int>(_dbg.size()));
                         ::OutputDebugStringW(L"=== SRV FTOffer: m_szFullDestName=");
                         ::OutputDebugStringW(_dbg.data());
                         ::OutputDebugStringW(L"\n");
@@ -7074,19 +7074,19 @@ void vncClient::UpdateMouse()
     // offset needed
     if (m_use_PointerPos && !m_cursor_pos_changed)
     {
-        POINT cursorPos;
-        ::GetCursorPos(&cursorPos);
-        cursorPos.x = cursorPos.x - (m_ScreenOffsetx + monitor_Offsetx);
-        cursorPos.y = cursorPos.y - (m_ScreenOffsety + monitor_Offsety);
+        POINT cursorPosInner;
+        ::GetCursorPos(&cursorPosInner);
+        cursorPosInner.x = cursorPosInner.x - (m_ScreenOffsetx + monitor_Offsetx);
+        cursorPosInner.y = cursorPosInner.y - (m_ScreenOffsety + monitor_Offsety);
         //vnclog.Print(LL_INTINFO, VNCLOG("UpdateMouse m_cursor_pos(%d, %d), new(%d, %d)\n"),
         //    m_cursor_pos.x, m_cursor_pos.y, cursorPos.x, cursorPos.y);
-        if ((cursorPos.x != m_cursor_pos.x) || (cursorPos.y != m_cursor_pos.y))
+        if ((cursorPosInner.x != m_cursor_pos.x) || (cursorPosInner.y != m_cursor_pos.y))
         {
             // This movement isn't by this client, but generated locally or by other client.
             // Send it to this client.
             omni_mutex_lock l(GetUpdateLock(), 94);
-            m_cursor_pos.x = cursorPos.x;
-            m_cursor_pos.y = cursorPos.y;
+            m_cursor_pos.x = cursorPosInner.x;
+            m_cursor_pos.y = cursorPosInner.y;
             m_cursor_pos_changed = TRUE;
             TriggerUpdateThread();
         }
@@ -7404,9 +7404,9 @@ BOOL vncClient::SendUpdate(rfb::SimpleUpdateTracker& update)
                 hdr.r.w = Swap16IfLE(mon.Width * m_nScale_viewer / m_nScale);
                 hdr.r.h = Swap16IfLE(mon.Height * m_nScale_viewer / m_nScale);
                 hdr.encoding = Swap32IfLE(rfbEncodingExtViewSize);
-                rfbFramebufferUpdateMsg header{};
-                header.nRects = Swap16IfLE(1);
-                SendRFBMsgQueue(rfbFramebufferUpdate, (BYTE*)&header, sz_rfbFramebufferUpdateMsg);
+                rfbFramebufferUpdateMsg headerInner{};
+                headerInner.nRects = Swap16IfLE(1);
+                SendRFBMsgQueue(rfbFramebufferUpdate, (BYTE*)&headerInner, sz_rfbFramebufferUpdateMsg);
                 m_socket->SendExact((char*)&hdr, sizeof(hdr));
             }
             sizeUpdateSent = true;
@@ -8185,7 +8185,7 @@ int vncClient::GenerateFileChecksums(const HANDLE hFile, char* const lpCSBuffer,
 // Destination file already exists
 // The server sends the checksums of this file in one shot.
 //
-bool vncClient::ReceiveDestinationFileChecksums(const int nSize, const int nLen)
+bool vncClient::ReceiveDestinationFileChecksums([[maybe_unused]] const int nSize, const int nLen)
 {
     if ((nLen < 0) || (nLen > 104857600))
     { // 100 MBytes max
@@ -8690,11 +8690,11 @@ int vncClient::ZipPossibleDirectory(const LPSTR szSrcFileName)
         ::GetTempPathW(MAX_PATH * 4, szWorkingDirW.data());
         if (m_fFTUserImpersonatedOk)
         {
-            ::MultiByteToWideChar(CP_ACP, 0, m_szTempDir.data(), -1, szWorkingDirW.data(), szWorkingDirW.size());
+            ::MultiByteToWideChar(CP_ACP, 0, m_szTempDir.data(), -1, szWorkingDirW.data(), static_cast<int>(szWorkingDirW.size()));
         }
         if (szWorkingDirW[0U] == L'\0')
         {
-            if (::GetModuleFileNameW(nullptr, szWorkingDirW.data(), szWorkingDirW.size()))
+            if (::GetModuleFileNameW(nullptr, szWorkingDirW.data(), static_cast<DWORD>(szWorkingDirW.size())))
             {
                 WCHAR* p = std::wcsrchr(szWorkingDirW.data(), L'\\');
                 if (p == nullptr)
@@ -8711,7 +8711,7 @@ int vncClient::ZipPossibleDirectory(const LPSTR szSrcFileName)
 
         // Convert UTF-8 input path to Unicode
         std::array<WCHAR, MAX_PATH * 4> szSrcFileNameW;
-        ::MultiByteToWideChar(CP_UTF8, 0, szSrcFileName, -1, szSrcFileNameW.data(), szSrcFileNameW.size());
+        ::MultiByteToWideChar(CP_UTF8, 0, szSrcFileName, -1, szSrcFileNameW.data(), static_cast<int>(szSrcFileNameW.size()));
 
         // Parse: "C:\parent\[ dirname ]" -> szPathW="C:\parent\", szDirNameW="dirname"
         std::array<WCHAR, MAX_PATH * 4> szPathW;
@@ -8744,7 +8744,7 @@ int vncClient::ZipPossibleDirectory(const LPSTR szSrcFileName)
         m_OrigSourceDirectoryName = std::string(szSrcFileName); // keep for reference
 
         std::array<WCHAR, MAX_PATH * 4> szShortSrcW;
-        if (!::GetShortPathNameW(szSrcDirW.data(), szShortSrcW.data(), szShortSrcW.size()))
+        if (!::GetShortPathNameW(szSrcDirW.data(), szShortSrcW.data(), static_cast<DWORD>(szShortSrcW.size())))
         {
             ::wcscpy_s(szShortSrcW.data(), szShortSrcW.size(), szSrcDirW.data());
         }
@@ -8755,7 +8755,7 @@ int vncClient::ZipPossibleDirectory(const LPSTR szSrcFileName)
 
         // Hex-encode UTF-8 dirname for zip filename so viewer can recover original name
         std::array<char, MAX_PATH * 4> szDirNameUtf8;
-        ::WideCharToMultiByte(CP_UTF8, 0, szDirNameW.data(), -1, szDirNameUtf8.data(), szDirNameUtf8.size(), nullptr, nullptr);
+        ::WideCharToMultiByte(CP_UTF8, 0, szDirNameW.data(), -1, szDirNameUtf8.data(), static_cast<int>(szDirNameUtf8.size()), nullptr, nullptr);
         std::array<char, MAX_PATH * 8> szHexName;
         szHexName[0U] = '\0';
         for (int _hi{ 0 }; (szDirNameUtf8[_hi] != '\0') && (_hi < MAX_PATH * 4 - 1); ++_hi)
@@ -9023,7 +9023,7 @@ bool vncClient::MyGetFileSize(char* const szFilePath, ULARGE_INTEGER* const n2Fi
 
     // Convert UTF-8 to Unicode for Chinese character support
     std::array<WCHAR, MAX_PATH + 64> szFilePathW;
-    ::MultiByteToWideChar(CP_UTF8, 0, szFilePath, -1, szFilePathW.data(), szFilePathW.size());
+    ::MultiByteToWideChar(CP_UTF8, 0, szFilePath, -1, szFilePathW.data(), static_cast<int>(szFilePathW.size()));
 
     DWORD errmode = ::SetErrorMode(SEM_FAILCRITICALERRORS); // No popup please !
     ff = ::FindFirstFileW(szFilePathW.data(), &fdW);
@@ -9202,7 +9202,7 @@ void vncClient::SendMonitorInfo()
     rfbMonitorMsg mm;
     std::memset(&mm, 0, sizeof mm);
     mm.type = rfbMonitorInfo;
-    mm.nbr = m_encodemgr.m_buffer->m_desktop->nr_monitors;
+    mm.nbr = static_cast<CARD8>(m_encodemgr.m_buffer->m_desktop->nr_monitors);
     m_socket->SendExact((char*)&mm, sz_rfbMonitorMsg, rfbMonitorInfo);
 }
 
@@ -9504,10 +9504,10 @@ int vncClient::filetransferrequestPart2(const int nDirZipRet)
 }
 
 extern HINSTANCE hAppInstance;
-void vncClient::SetHasMouse(const bool has_mouse)
+void vncClient::SetHasMouse(const bool has_mouseIn)
 {
-    this->has_mouse = has_mouse;
-    if (has_mouse)
+    this->has_mouse = has_mouseIn;
+    if (has_mouseIn)
     {
         if (simulateCursor)
         {

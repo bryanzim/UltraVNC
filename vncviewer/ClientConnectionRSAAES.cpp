@@ -403,7 +403,7 @@ struct AESEAXPlugin : IPlugin
 
     virtual ~AESEAXPlugin() {}
 
-    virtual BYTE* TransformBuffer(BYTE* const pDataBuffer, const int nDataLen, int* pnTransformedDataLen)
+    virtual BYTE* TransformBuffer(BYTE* pDataBuffer, int nDataLen, int* pnTransformedDataLen)
     {
         *pnTransformedDataLen = AadSize + nDataLen + MacSize;
         encBuffer.size = 0;
@@ -423,7 +423,7 @@ struct AESEAXPlugin : IPlugin
         return dst;
     }
 
-    virtual BYTE* RestoreBuffer(BYTE* const pTransBuffer, const int nTransDataLen, int* pnRestoredDataLen)
+    virtual BYTE* RestoreBuffer(BYTE* pTransBuffer, int nTransDataLen, int* pnRestoredDataLen)
     {
         if (!pTransBuffer)
         {
@@ -520,10 +520,10 @@ struct RSAKEX
 
     struct IConnection
     {
-        virtual void ReadExact(char*, int) = 0;
-        virtual void WriteExact(char*, int) = 0;
-        virtual bool CompareFingerprint(char* hex) = 0;
-        virtual void SaveFingerprint(char* hex) = 0;
+        virtual void ReadExact(char* const, const int) = 0;
+        virtual void WriteExact(char* const, const int) = 0;
+        virtual bool CompareFingerprint(char* const hex) = 0;
+        virtual void SaveFingerprint(char* const hex) = 0;
     };
 
     IConnection& conn;
@@ -828,11 +828,11 @@ struct RSAKEX
     }
 
 private:
-    bool CalcKeysHash(RSAKeyInfo& clientKey, RSAKeyInfo serverKey, BYTE* const hash, DWORD& size)
+    bool CalcKeysHash(RSAKeyInfo& clientKeyIn, RSAKeyInfo serverKeyIn, BYTE* const hash, DWORD& size)
     {
         ALG_ID algId = (keySize == 128 ? CALG_SHA1 : CALG_SHA_256);
-        DWORD clientLength = Swap32IfLE(clientKey.length);
-        DWORD serverLength = Swap32IfLE(serverKey.length);
+        DWORD clientLength = Swap32IfLE(clientKeyIn.length);
+        DWORD serverLength = Swap32IfLE(serverKeyIn.length);
         DWORD hashSize = (keySize == 128 ? 20 : 32);
 
         if (hashSize > size)
@@ -840,9 +840,9 @@ private:
             ::swprintf_s(lastError, L"Keys hash buffer too small (%u vs %u)", size, hashSize);
             return false;
         }
-        if (!HashUpdate(algId, &clientLength, 4) || !HashUpdate(algId, clientKey.modulus, clientKey.bytes) ||
-            !HashUpdate(algId, clientKey.exp, clientKey.bytes) || !HashUpdate(algId, &serverLength, 4) ||
-            !HashUpdate(algId, serverKey.modulus, serverKey.bytes) || !HashUpdate(algId, serverKey.exp, serverKey.bytes) ||
+        if (!HashUpdate(algId, &clientLength, 4) || !HashUpdate(algId, clientKeyIn.modulus, clientKeyIn.bytes) ||
+            !HashUpdate(algId, clientKeyIn.exp, clientKeyIn.bytes) || !HashUpdate(algId, &serverLength, 4) ||
+            !HashUpdate(algId, serverKeyIn.modulus, serverKeyIn.bytes) || !HashUpdate(algId, serverKeyIn.exp, serverKeyIn.bytes) ||
             !HashDigest(hash, hashSize))
         {
             return false;

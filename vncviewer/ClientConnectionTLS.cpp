@@ -658,7 +658,7 @@ struct TLSPlugin : public IPlugin
 
     virtual ~TLSPlugin() {}
 
-    virtual BYTE* TransformBuffer(BYTE* const pDataBuffer, const int nDataLen, int* pnTransformedDataLen)
+    virtual BYTE* TransformBuffer(BYTE* pDataBuffer, int nDataLen, int* pnTransformedDataLen)
     {
         if (!session.Send(pDataBuffer, nDataLen, encBuffer))
         {
@@ -669,7 +669,7 @@ struct TLSPlugin : public IPlugin
         return encBuffer.buffer;
     }
 
-    virtual BYTE* RestoreBuffer(BYTE* const pTransBuffer, const int nTransDataLen, int* pnRestoredDataLen)
+    virtual BYTE* RestoreBuffer(BYTE* pTransBuffer, int nTransDataLen, int* pnRestoredDataLen)
     {
         if (!pTransBuffer)
         {

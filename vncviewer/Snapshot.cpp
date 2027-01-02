@@ -32,7 +32,7 @@
 
 #pragma comment(lib, "gdiplus")
 
-static int CALLBACK BrowseCallbackProc(const HWND hwnd, const UINT uMsg, const LPARAM lParam, const LPARAM lpData)
+static int CALLBACK BrowseCallbackProc(const HWND hwnd, const UINT uMsg, [[maybe_unused]] const LPARAM lParam, const LPARAM lpData)
 {
 
     if (uMsg == BFFM_INITIALIZED)
@@ -279,7 +279,7 @@ int Snapshot::DoDialogSnapshot(TCHAR folder[MAX_PATH], TCHAR prefix[56U])
     extern HINSTANCE m_hInstResDLL;
     ::_tcscpy_s(m_folder.data(), m_folder.size(), folder);
     ::_tcscpy_s(m_prefix, prefix);
-    return ::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SAVEIMAGE), nullptr, (DLGPROC)DlgProc, (LONG_PTR)this);
+    return static_cast<int>(::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SAVEIMAGE), nullptr, (DLGPROC)DlgProc, (LONG_PTR)this));
 }
 
 BOOL CALLBACK Snapshot::DlgProc(const HWND hwnd, const UINT uMsg, const WPARAM wParam, const LPARAM lParam)

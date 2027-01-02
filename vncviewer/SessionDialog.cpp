@@ -215,7 +215,7 @@ BOOL CALLBACK SessDlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int SessionDialog::DoDialog()
 {
     // Use m_hInstResDLL for dialog resources (contains translated dialogs)
-    return ::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SESSION_DLG), nullptr, (DLGPROC)SessDlgProc, (LONG_PTR)this);
+    return static_cast<int>(::DialogBoxParam(m_hInstResDLL, DIALOG_MAKEINTRESOURCE(IDD_SESSION_DLG), nullptr, (DLGPROC)SessDlgProc, (LONG_PTR)this));
 }
 
 BOOL CALLBACK SessDlgProc(const HWND hwnd, const UINT uMsg, const WPARAM wParam, const LPARAM lParam)
@@ -587,7 +587,7 @@ void SessionDialog::InitPlugin(const HWND hwnd)
     //AaronP
     if ((::_tcscmp(szDSMPluginFilename.data(), _T("")) != 0) && fUseDSMPlugin)
     {
-        int pos = ::SendMessage(hPlugins, CB_FINDSTRINGEXACT, -1, (LPARAM) & (szDSMPluginFilename[0U]));
+        int pos = static_cast<int>(::SendMessage(hPlugins, CB_FINDSTRINGEXACT, static_cast<WPARAM>(-1), (LPARAM) & (szDSMPluginFilename[0U])));
 
         if (pos != CB_ERR)
         {
@@ -922,7 +922,7 @@ void SessionDialog::InitLanguage(const HWND hwnd)
     ::SendMessage(hLanguageCombo, CB_RESETCONTENT, 0, 0);
 
     // Add English (default - no DLL needed)
-    int idx = ::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM) _T("English"));
+    int idx = static_cast<int>(::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM) _T("English")));
     ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idx, (LPARAM)_wcsdup(L"en"));
 
     // Get viewer executable path
@@ -930,7 +930,7 @@ void SessionDialog::InitLanguage(const HWND hwnd)
     std::array<wchar_t, MAX_PATH> languagesPath;
     std::array<wchar_t, MAX_PATH> dllPath;
 
-    if (::GetModuleFileNameW(nullptr, exePath.data(), exePath.size()))
+    if (::GetModuleFileNameW(nullptr, exePath.data(), static_cast<DWORD>(exePath.size())))
     {
         wchar_t* lastSlash = std::wcsrchr(exePath.data(), L'\\');
         if (lastSlash)
@@ -969,15 +969,15 @@ void SessionDialog::InitLanguage(const HWND hwnd)
                                               sizeof(displayName) / sizeof(TCHAR)) > 0)
                             {
                                 // Successfully loaded language name from DLL
-                                int idx = ::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data());
-                                ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idx, (LPARAM)_wcsdup(langCode.data()));
+                                int idxInner = static_cast<int>(::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data()));
+                                ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idxInner, (LPARAM)_wcsdup(langCode.data()));
                             }
                             else
                             {
                                 // Fallback: use language code if string not found
                                 ::swprintf_s(displayName.data(), displayName.size(), L"Language (%s)", langCode.data());
-                                int idx = ::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data());
-                                ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idx, (LPARAM)_wcsdup(langCode.data()));
+                                int idxInner = static_cast<int>(::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data()));
+                                ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idxInner, (LPARAM)_wcsdup(langCode.data()));
                             }
                             ::FreeLibrary(hLangDll);
                         }
@@ -985,8 +985,8 @@ void SessionDialog::InitLanguage(const HWND hwnd)
                         {
                             // DLL couldn't be loaded, use code as fallback
                             ::swprintf_s(displayName.data(), displayName.size(), L"Language (%s)", langCode.data());
-                            int idx = ::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data());
-                            ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idx, (LPARAM)_wcsdup(langCode.data()));
+                            int idxInner = static_cast<int>(::SendMessageW(hLanguageCombo, CB_ADDSTRING, 0, (LPARAM)displayName.data()));
+                            ::SendMessage(hLanguageCombo, CB_SETITEMDATA, idxInner, (LPARAM)_wcsdup(langCode.data()));
                         }
                     }
                 } while (::FindNextFileW(hFind, &findData));
@@ -996,7 +996,7 @@ void SessionDialog::InitLanguage(const HWND hwnd)
     }
 
     // Select current language
-    const int count = ::SendMessage(hLanguageCombo, CB_GETCOUNT, 0, 0);
+    const int count = static_cast<int>(::SendMessage(hLanguageCombo, CB_GETCOUNT, 0, 0));
     for (int i{ 0 }; i < count; ++i)
     {
         wchar_t* langCode = (wchar_t*)::SendMessage(hLanguageCombo, CB_GETITEMDATA, i, 0);

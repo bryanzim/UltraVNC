@@ -347,7 +347,7 @@ FileTransfer::FileTransfer(VNCviewerApp* const l_pApp, ClientConnection* pCC)
     m_nNotSent = 0;
     m_dwLastChunkTime = 0;
     m_maxHistExtent = 0;
-    m_mmRes = -1;
+    m_mmRes = static_cast<MMRESULT>(-1);
     m_timerID = 0xFFFFFFFF;
     m_dwStartTick = ::GetTickCount();
 
@@ -451,7 +451,7 @@ void FileTransfer::KillFTTimer()
     {
         timeKillEvent(m_mmRes);
     }
-    m_mmRes = -1;
+    m_mmRes = static_cast<MMRESULT>(-1);
 #else
 
     if (m_timerID == 0xFFFFFFFF)
@@ -465,7 +465,7 @@ void FileTransfer::KillFTTimer()
 #endif
 }
 
-void CALLBACK FileTransfer::fpTimerProc(const HWND hwnd, const UINT uMsg, const UINT_PTR idEvent, const DWORD dwTime)
+void CALLBACK FileTransfer::fpTimerProc([[maybe_unused]] const HWND hwnd, [[maybe_unused]] const UINT uMsg, [[maybe_unused]] const UINT_PTR idEvent, [[maybe_unused]] const DWORD dwTime)
 {
     if (g_FileTransferSingleton != nullptr)
     {
@@ -473,8 +473,8 @@ void CALLBACK FileTransfer::fpTimerProc(const HWND hwnd, const UINT uMsg, const 
     }
 }
 
-void CALLBACK FileTransfer::fpTimer(const UINT uID, const UINT uMsg, const DWORD_PTR dwUser, const DWORD_PTR dw1,
-                                    const DWORD_PTR dw2)
+void CALLBACK FileTransfer::fpTimer([[maybe_unused]] const UINT uID, [[maybe_unused]] const UINT uMsg, const DWORD_PTR dwUser, [[maybe_unused]] const DWORD_PTR dw1,
+                                    [[maybe_unused]] const DWORD_PTR dw2)
 {
     FileTransfer* ft = (FileTransfer*)dwUser;
 
@@ -897,8 +897,8 @@ static int CALLBACK FolderFirstSort(const LPARAM lParam1, const LPARAM lParam2, 
     HWND hWndList = (HWND)lParamSort;
     std::array<WCHAR, MAX_PATH + 4> sz1{ 0 };
     std::array<WCHAR, MAX_PATH + 4> sz2{ 0 };
-    ListView_GetItemText(hWndList, lParam1, 0, sz1.data(), sz1.size());
-    ListView_GetItemText(hWndList, lParam2, 0, sz2.data(), sz2.size());
+    ListView_GetItemText(hWndList, lParam1, 0, sz1.data(), static_cast<int>(sz1.size()));
+    ListView_GetItemText(hWndList, lParam2, 0, sz2.data(), static_cast<int>(sz2.size()));
     bool b1folder = (sz1[0U] == L'[');
     bool b2folder = (sz2[0U] == L'[');
     if (b1folder != b2folder)
@@ -930,7 +930,7 @@ static void FTListViewClear(const HWND hWndList)
 //
 // Test if we are allowed to access File Transfer
 //
-bool FileTransfer::TestPermission(const long lSize, const int nVersion)
+bool FileTransfer::TestPermission(const long lSize, [[maybe_unused]] const int nVersion)
 {
     //	vnclog.Print(0, _T("TestPermission\n"));
     if (lSize == -1)

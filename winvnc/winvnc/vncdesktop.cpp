@@ -1004,7 +1004,7 @@ BOOL vncDesktop::InitDesktop()
 
 // Routine used to close the screen saver, if it's active...
 
-BOOL CALLBACK KillScreenSaverFunc(const HWND hwnd, const LPARAM lParam)
+BOOL CALLBACK KillScreenSaverFunc(const HWND hwnd, [[maybe_unused]] const LPARAM lParam)
 {
     std::array<char, 256U> buffer;
 
@@ -1317,7 +1317,7 @@ vncDesktop::SetPixFormat()
 
 
     // Examine the bitmapinfo structure to obtain the current pixel format
-    m_scrinfo.format.trueColour = m_bminfo.truecolour;
+    m_scrinfo.format.trueColour = static_cast<CARD8>(m_bminfo.truecolour);
     m_scrinfo.format.bigEndian = 0;
 
     // Set up the native buffer width, height and format
@@ -2267,7 +2267,7 @@ inline void vncDesktop::MaskToMaxAndShift(DWORD mask, CARD16& max, CARD8& shift)
 }
 
 // Copy data from the memory bitmap into a buffer
-void vncDesktop::CopyToBuffer(const rfb::Rect& rect, BYTE* const destbuff, const UINT destbuffsize)
+void vncDesktop::CopyToBuffer(const rfb::Rect& rect, BYTE* const destbuff, [[maybe_unused]] const UINT destbuffsize)
 {
     // Finish drawing anything in this thread
     // Wish we could do this for the whole system - maybe we should
@@ -2538,7 +2538,7 @@ BOOL vncDesktop::VideoBuffer()
     return FALSE;
 }
 
-DWORD WINAPI Warningbox_non_locked(const LPVOID lpParam)
+DWORD WINAPI Warningbox_non_locked([[maybe_unused]] const LPVOID lpParam)
 {
     MessageBoxSecure(nullptr, sz_ID_CURRENT_DRIVER_OLD.data(), "", 0);
     return 0;

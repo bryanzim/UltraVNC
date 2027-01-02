@@ -267,15 +267,15 @@ void ClientConnection::QuietException_helper(const wchar_t* const info) { throw 
 BOOL CALLBACK DialogProc(HWND hWnd, UINT Message, WPARAM wParam, LPARAM lParam);
 
 // adzm - 2010-07 - Extended clipboard
-ClientConnection::ClientConnection(VNCviewerApp* pApp)
+ClientConnection::ClientConnection(VNCviewerApp* pAppLocal)
     : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
-{ Init(pApp); }
+{ Init(pAppLocal); }
 
 // adzm - 2010-07 - Extended clipboard
-ClientConnection::ClientConnection(VNCviewerApp* pApp, SOCKET sock)
+ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, SOCKET sock)
     : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
 {
-    Init(pApp);
+    Init(pAppLocal);
     if (m_opts->autoDetect)
     {
         m_opts->m_Use8Bit = rfbPFFullColors; //true;
@@ -344,10 +344,10 @@ ClientConnection::ClientConnection(VNCviewerApp* pApp, SOCKET sock)
 }
 
 // adzm - 2010-07 - Extended clipboard
-ClientConnection::ClientConnection(VNCviewerApp* pApp, LPTSTR host, int port)
+ClientConnection::ClientConnection(VNCviewerApp* pAppLocal, LPTSTR host, int port)
     : fis{ 0 }, zis{ 0 }, zstdis{ 0 }, m_clipboard(ClipboardSettings::defaultViewerCaps)
 {
-    Init(pApp);
+    Init(pAppLocal);
     if (m_opts->autoDetect)
     {
         m_opts->m_Use8Bit = rfbPFFullColors; //true;
@@ -374,7 +374,7 @@ bool GetRealOSVersion(OSVERSIONINFOW& osInfo)
     return fxPtr(&osInfo) == 0;
 }
 
-void ClientConnection::Init(VNCviewerApp* pApp)
+void ClientConnection::Init(VNCviewerApp* pAppLocal)
 {
     InitializeCriticalSection(&crit);
     m_hSessionDialog = nullptr;
@@ -649,7 +649,7 @@ void ClientConnection::Init(VNCviewerApp* pApp)
     typedef BOOL(WINAPI * PFN_GetDpiForMonitor)(HMONITOR, MONITOR_DPI_TYPE, UINT*, UINT*);
     PFN_GetDpiForMonitor getDpiForMonitor = nullptr;
     HMODULE hShcore = nullptr;
-    HMODULE hUser32 = nullptr;
+    HMODULE hUser32In = nullptr;
 
     OSVERSIONINFOW osInfo{};
     GetRealOSVersion(osInfo);
@@ -700,11 +700,11 @@ void ClientConnection::Init(VNCviewerApp* pApp)
     m_FullScreenNotDone = false;
 
     // AdjustWindowRectExForDpi   Windows 10, version 1607 [desktop apps only]
-    hUser32 = ::LoadLibraryEx(_T("user32.dll"), nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    hUser32In = ::LoadLibraryEx(_T("user32.dll"), nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
     adjustWindowRectExForDpi = nullptr;
-    if (hUser32)
+    if (hUser32In)
     {
-        adjustWindowRectExForDpi = (PFN_AdjustWindowRectExForDpi)::GetProcAddress(hUser32, "AdjustWindowRectExForDpi");
+        adjustWindowRectExForDpi = (PFN_AdjustWindowRectExForDpi)::GetProcAddress(hUser32In, "AdjustWindowRectExForDpi");
     }
 }
 
@@ -1186,7 +1186,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
 
         tbab.hInst = m_hInstResDLL;
         tbab.nID = IDB_BITMAPl;
-        stdidx = ::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab);
+        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab));
         RECT tbrect;
         RECT wrect;
         RECT trect;
@@ -1284,7 +1284,7 @@ void ClientConnection::CreateButtons(const BOOL mini, const BOOL ultra)
 
         tbab.hInst = m_hInstResDLL;
         tbab.nID = IDB_BITMAPl;
-        stdidx = ::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab);
+        stdidx = static_cast<int>(::SendMessage(m_hwndTB, TB_ADDBITMAP, 6, (LPARAM)&tbab));
         RECT tbrect;
         RECT wrect;
         RECT trect;
@@ -1460,7 +1460,7 @@ void ClientConnection::GTGBS_CreateToolbar()
     for (int i{ 0 }; i < m_pMRU->NumItems(); ++i)
     {
         m_pMRU->GetItem(i, valname.data(), 255);
-        const int pos = ::SendMessageW(m_logo_wnd, CB_ADDSTRING, 0, (LPARAM)valname.data());
+        [[maybe_unused]] const int pos = static_cast<int>(::SendMessageW(m_logo_wnd, CB_ADDSTRING, 0, (LPARAM)valname.data()));
     }
     ::SendMessage(m_logo_wnd, CB_SETCURSEL, 0, 0);
     if (m_pMRU)
@@ -1543,9 +1543,9 @@ void ClientConnection::CreateDisplay()
             {
                 for (int b{ 5 }; b >= 0; --b)
                 {
-                    plp->palPalEntry[pepos].peRed = r * 255 / 5;
-                    plp->palPalEntry[pepos].peGreen = g * 255 / 5;
-                    plp->palPalEntry[pepos].peBlue = b * 255 / 5;
+                    plp->palPalEntry[pepos].peRed = static_cast<BYTE>(r * 255 / 5);
+                    plp->palPalEntry[pepos].peGreen = static_cast<BYTE>(g * 255 / 5);
+                    plp->palPalEntry[pepos].peBlue = static_cast<BYTE>(b * 255 / 5);
                     plp->palPalEntry[pepos].peFlags = 0;
                     ++pepos;
                 }
